@@ -5,6 +5,7 @@ class checkers:
     def __init__(self):
         self.board = self.init_board()
         self.can_goto = self.update_cangoto()
+        self.mandatory = set()
 
 
     def __str__(self) -> str:
@@ -59,9 +60,34 @@ class checkers:
                             self.mandatory.add((row,col))
         return can_goto
 
+    def move(self, pos1, pos2):
+        if len(self.mandatory) != 0 and pos1 not in self.mandatory and (abs(pos1[0] - pos2[0]) != 2 and abs(pos1[1] - pos2[1]) != 2):
+            return False
+
+        if pos2 in self.can_goto[pos1[0]][pos1[1]]:
+            def swap(pos1, pos2):
+                self.board[pos1[0]][pos1[1]], self.board[pos2[0]][pos2[1]] = self.board[pos2[0]][pos2[1]], self.board[pos1[0]][pos1[1]]
+                
+            if abs(pos1[0] - pos2[0]) == 1 and abs(pos1[1] - pos2[1]) == 1:
+                swap(pos1, pos2)
+
+            elif abs(pos1[0] - pos2[0]) == 2 and abs(pos1[1] - pos2[1]) == 2:
+                 self.swap(pos1, pos2)
+                 self.board[(pos1[0] + pos2[0]) // 2][(pos1[1] + pos2[1]) // 2] = ''
+
+            else:
+                return False
+
+            self.can_goto = self.update_cangoto()
+
+
 
 obj = checkers()
 print (obj)
+
 for line in obj.can_goto:
     print (line)
+
+obj.move((2,0), (3,1))
+print (obj)
 
