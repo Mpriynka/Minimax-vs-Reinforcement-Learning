@@ -27,7 +27,7 @@ class checkers:
                 if self.board[row][col] != '':
                     color = self.board[row][col]
                     opp = {'W': ['B', 'BK'], 'B': ['W', 'WK'], 'WK': ['B', 'BK'], 'BK': ['W', 'WK']}
-                    if color == 'B' or color == 'WK':
+                    if color != 'W':
                         if col < 7 and row < 7 and self.board[row + 1][col + 1] == '':
                             can_goto[row][col].append((row + 1, col + 1))
 
@@ -43,7 +43,7 @@ class checkers:
                             self.mandatory.add((row,col))
 
 
-                    if color == 'W' or color == 'BK':
+                    if color != 'B':
                         if col < 7 and row > 0 and self.board[row - 1][col + 1] == '':
                             can_goto[row][col].append((row - 1, col + 1))
 
