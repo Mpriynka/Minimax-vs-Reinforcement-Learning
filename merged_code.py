@@ -47,7 +47,7 @@ class Pos:
                 row, col = self.selected_piece
                 pygame.draw.rect(self.screen, "red", (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 5)
                 for move in self.possible_moves:
-					pygame.draw.rect(self.screen, "purple", (move[1] * SQUARE_SIZE, move[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 5)
+                    pygame.draw.rect(self.screen, "purple", (move[1] * SQUARE_SIZE, move[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 5)
 
     def update_cangoto(self):
         mandatory1 = set()
