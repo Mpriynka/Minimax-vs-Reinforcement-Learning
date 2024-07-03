@@ -148,14 +148,14 @@ class Pos:
             print("Player 1 wins!")
             self.running = False
 
-    \\ def get_all_moves(self, piece):
-    \\    all_moves = []
-    \\    for row in range(ROW):
-    \\        for col in range(COL):
-    \\            if self.pos[row][col] == piece:
-    \\                can_goto, _ = self.update_cangoto()
-    \\               all_moves.extend(can_goto[row][col])
-    \\    return all_moves
+    # def get_all_moves(self, piece):
+    #    all_moves = []
+    #    for row in range(ROW):
+    #        for col in range(COL):
+    #            if self.pos[row][col] == piece:
+    #                can_goto, _ = self.update_cangoto()
+    #               all_moves.extend(can_goto[row][col])
+    #    return all_moves
 
     def execute(self):
         while self.running:
