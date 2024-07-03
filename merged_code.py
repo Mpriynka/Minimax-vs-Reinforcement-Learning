@@ -12,6 +12,7 @@ class Pos:
         self.screen = pygame.display.set_mode((SIZE, SIZE))
         self.clock = pygame.time.Clock()
         self.pos = [[0 for _ in range(COL)] for _ in range(ROW)]
+        self.turn = 1  # Start with player 1
         self.selected_piece = None
         self.possible_moves = []
         self.assign_positions()
@@ -21,9 +22,9 @@ class Pos:
             for col in range(COL):
                 if (row + col) % 2:
                     if row < 3:
-                        self.pos[row][col] = -1 
+                        self.pos[row][col] = -1  # Black pieces
                     elif row > 4:
-                        self.pos[row][col] = 1 
+                        self.pos[row][col] = 1  # Red pieces
 
     def create(self):
         for row in range(ROW):
@@ -107,9 +108,21 @@ class Pos:
         elif self.pos[end_row][end_col] == -1 and end_row == 7:
             self.pos[end_row][end_col] = 2
 
+        self.check_end_game()
+
         return True
 
-    
+    def check_end_game(self):
+        player1_pieces = sum(row.count(1) + row.count(3) for row in self.pos)
+        player2_pieces = sum(row.count(-1) + row.count(2) for row in self.pos)
+
+        if player1_pieces == 0 :
+            print("Player 2 wins!")
+            self.running = False
+        elif player2_pieces == 0 :
+            print("Player 1 wins!")
+            self.running = False
+
     def execute(self):
         while self.running:
             for event in pygame.event.get():
@@ -117,13 +130,19 @@ class Pos:
                     self.running = False
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     x, y = pygame.mouse.get_pos()
-                    row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
-                    if selected_piece is None:
-                        if self.pos[row][col] != 0:
-                            selected_piece = (row, col)
+                    row, col = y // SQUARE_SIZE, x // SQUARE_SIZE
+                    if self.selected_piece is None:
+                        if self.pos[row][col] != 0 and self.pos[row][col] * self.turn > 0:
+                            self.selected_piece = (row, col)
+                            self.possible_moves = self.update_cangoto(self.turn)[0][row][col]
                     else:
-                        self.move_piece(selected_piece, (row, col))
-                        selected_piece = None
+                        if self.move_piece(self.selected_piece, (row, col)):
+                            self.turn *= -1
+                            self.selected_piece = None
+                            self.possible_moves = []
+                        else:
+                            self.selected_piece = None
+                            self.possible_moves = []
             self.create()
             pygame.display.flip()
             self.clock.tick(60)
@@ -131,7 +150,4 @@ class Pos:
 
 game = Pos()
 game.execute()
-
-
-
 
