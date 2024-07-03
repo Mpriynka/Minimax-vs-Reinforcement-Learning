@@ -99,7 +99,7 @@ class checkers:
                 swap(pos1, pos2)
 
             elif abs(pos1[0] - pos2[0]) == 2 and abs(pos1[1] - pos2[1]) == 2:
-                 self.swap(pos1, pos2)
+                 swap(pos1, pos2)
                  pygame.draw.rect(self.screen, "green", ( ((pos1[1] + pos2[1]) // 2) * SQUARE_SIZE, ((pos1[0] + pos2[0]) // 2) * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
                  self.board[(pos1[0] + pos2[0]) // 2][(pos1[1] + pos2[1]) // 2] = ''
 
