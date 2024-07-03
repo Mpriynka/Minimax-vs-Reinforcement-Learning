@@ -12,11 +12,10 @@ class Pos:
         self.screen = pygame.display.set_mode((SIZE, SIZE))
         self.clock = pygame.time.Clock()
         self.pos = [[0 for _ in range(COL)] for _ in range(ROW)]
-        self.turn = 1  # Start with player 1
+        self.turn = 1 
         self.selected_piece = None
         self.possible_moves = []
         self.assign_positions()
-        self.players = [Player(1), Player(-1)]  # Two players
 
     def assign_positions(self):
         for row in range(ROW):
@@ -34,79 +33,98 @@ class Pos:
                 pygame.draw.rect(self.screen, color, (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
                 if self.pos[row][col] == -1:
                     pygame.draw.circle(self.screen, "green",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                
                 elif self.pos[row][col] == 1:
                     pygame.draw.circle(self.screen, "blue",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                
                 elif self.pos[row][col] == 2:
                     pygame.draw.circle(self.screen, "orange",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                    
                 elif self.pos[row][col] == 3:
                     pygame.draw.circle(self.screen, "yellow",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                 
-        if self.selected_piece:
-            row, col = self.selected_piece
-            pygame.draw.rect(self.screen, "red", (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 3)
-            for move in self.possible_moves:
-                pygame.draw.rect(self.screen, "purple", (move[1] * SQUARE_SIZE, move[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 3)
+            if self.selected_piece:
+                row, col = self.selected_piece
+                pygame.draw.rect(self.screen, "red", (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 3)
+                for move in self.possible_moves:
+                    pygame.draw.rect(self.screen, "purple", (move[1] * SQUARE_SIZE, move[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 3)
 
     def update_cangoto(self):
-        mandatory = set()
+        mandatory1 = set()
+        mandatory2 = set()
         can_goto = []
-        for row in range(ROW):
+        for row in range(0, 8):
             can_goto.append([])
-            for col in range(COL):
+            for col in range(0, 8):
                 can_goto[row].append([])
                 if self.pos[row][col] != 0:
                     color = self.pos[row][col]
-                    opp = {1: [-1, 2], -1: [1, 3], 2: [1, 3], 3: [-1, 2]}
+                    opp = {1: [-1, 2], -1: [1, 3], 2: [1,3], 3:[-1,2]}
                     if color != 1:
                         if col < 7 and row < 7 and self.pos[row + 1][col + 1] == 0:
                             can_goto[row][col].append((row + 1, col + 1))
+
                         elif col < 6 and row < 6 and (self.pos[row + 1][col + 1] in opp[self.pos[row][col]]) and self.pos[row + 2][col + 2] == 0:
                             can_goto[row][col].append((row + 2, col + 2))
-                            mandatory.add((row, col))
+                            mandatory1.add((row,col))
+
                         if col > 0 and row < 7 and self.pos[row + 1][col - 1] == 0:
                             can_goto[row][col].append((row + 1, col - 1))
+
                         elif col > 1 and row < 6 and (self.pos[row + 1][col - 1] in opp[self.pos[row][col]]) and self.pos[row + 2][col - 2] == 0:
                             can_goto[row][col].append((row + 2, col - 2))
-                            mandatory.add((row, col))
+                            mandatory1.add((row,col))
+
                     if color != -1:
                         if col < 7 and row > 0 and self.pos[row - 1][col + 1] == 0:
                             can_goto[row][col].append((row - 1, col + 1))
+
                         elif col < 6 and row > 1 and (self.pos[row - 1][col + 1] in opp[self.pos[row][col]]) and self.pos[row - 2][col + 2] == 0:
                             can_goto[row][col].append((row - 2, col + 2))
-                            mandatory.add((row, col))
+                            mandatory2.add((row,col))
+
                         if col > 0 and row > 0 and self.pos[row - 1][col - 1] == 0:
                             can_goto[row][col].append((row - 1, col - 1))
+
                         elif col > 1 and row > 1 and (self.pos[row - 1][col - 1] in opp[self.pos[row][col]]) and self.pos[row - 2][col - 2] == 0:
                             can_goto[row][col].append((row - 2, col - 2))
-                            mandatory.add((row, col))
-        return can_goto, mandatory
+                            mandatory2.add((row,col))
+        return can_goto, mandatory1, mandatory2
 
     def move_piece(self, start, end):
         start_row, start_col = start
         end_row, end_col = end
-        all_possible_moves, mandatory_moves = self.update_cangoto()
+        all_possible_moves, mandatory_moves1, mandatory_moves2 = self.update_cangoto()
         possible_moves = all_possible_moves[start_row][start_col]
 
         def swap(pos1, pos2):
             self.pos[pos2[0]][pos2[1]] = self.pos[pos1[0]][pos1[1]]
             self.pos[pos1[0]][pos1[1]] = 0
 
+        print(possible_moves)
+        print(mandatory_moves1, mandatory_moves2)
+
         if end not in possible_moves:
             return False
-        elif len(mandatory_moves) != 0 and (start not in mandatory_moves):
-            return False
-        else:
-            if abs(start_col - end_col) == 1 and abs(start_row - end_row) == 1:
-                swap(start, end)
-            elif abs(end_col - start_col) == 2 and abs(end_row - start_row) == 2:
-                capture_row = (start_row + end_row) // 2
-                capture_col = (start_col + end_col) // 2
-                self.pos[capture_row][capture_col] = 0
-                swap(start, end)
 
-        if self.pos[end_row][end_col] == 1 and end_row == 0:
+        def moves(self, mandatory_moves: set):
+            if len(mandatory_moves) != 0 and (start not in mandatory_moves):
+                return False
+
+            else:
+                if abs(start_col - end_col) == 1 and abs(start_row - end_row) == 1:
+                    swap(start, end)
+
+                elif abs(end_col - start_col) == 2 and abs(end_row - start_row) == 2:
+                    capture_row = (start_row + end_row) // 2
+                    capture_col = (start_col + end_col) // 2
+                    self.pos[capture_row][capture_col] = 0
+                    swap(start, end)
+
+        if (self.pos[end_row][end_col] == 1 and end_row == 0):
             self.pos[end_row][end_col] = 3
-        elif self.pos[end_row][end_col] == -1 and end_row == 7:
+
+        elif (self.pos[end_row][end_col] == -1 and end_row == 7):
             self.pos[end_row][end_col] = 2
 
         self.check_end_game()
@@ -132,7 +150,7 @@ class Pos:
         for row in range(ROW):
             for col in range(COL):
                 if self.pos[row][col] == piece:
-                    can_goto, _ = self.update_cangoto()
+                    can_goto, _, _ = self.update_cangoto()
                     all_moves.extend(can_goto[row][col])
         return all_moves
 
@@ -160,11 +178,6 @@ class Pos:
             pygame.display.flip()
             self.clock.tick(60)
         pygame.quit()
-
-class Player:
-    def __init__(self, color):
-        self.color = color
-        self.selected_piece = None
 
 game = Pos()
 game.execute()
