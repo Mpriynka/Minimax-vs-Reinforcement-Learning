@@ -116,12 +116,24 @@ class Pos:
         player1_pieces = sum(row.count(1) + row.count(3) for row in self.pos)
         player2_pieces = sum(row.count(-1) + row.count(2) for row in self.pos)
 
-        if player1_pieces == 0 :
+        player1_moves = self.get_all_moves(1) + self.get_all_moves(3)
+        player2_moves = self.get_all_moves(-1) + self.get_all_moves(2)
+
+        if player1_pieces == 0 or len(player1_moves) == 0:
             print("Player 2 wins!")
             self.running = False
-        elif player2_pieces == 0 :
+        elif player2_pieces == 0 or len(player2_moves) == 0:
             print("Player 1 wins!")
             self.running = False
+
+    def get_all_moves(self, piece):
+        all_moves = []
+        for row in range(ROW):
+            for col in range(COL):
+                if self.pos[row][col] == piece:
+                    can_goto, _ = self.update_cangoto(self.turn)
+                    all_moves.extend(can_goto[row][col])
+        return all_moves
 
     def execute(self):
         while self.running:
@@ -150,4 +162,3 @@ class Pos:
 
 game = Pos()
 game.execute()
-
