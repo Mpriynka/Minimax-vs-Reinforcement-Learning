@@ -81,7 +81,6 @@ class pos:
 							mandatory.add((row,col))
 		return can_goto, mandatory
 
-
 	def move_piece(self, start, end):
 		start_row, start_col = start
 		end_row, end_col = end
