@@ -41,8 +41,8 @@ class board:
 				if abs(end_row - start_row) == 2 and abs(end_row - start_row) == 2:
 					capture_row = (start_row + end_row) // 2
 					capture_col = (start_col + end_col) // 2
-
-					if self.pos[capture_row][capture_col] != 0:
+					
+					if self.pos[capture_row][capture_col] != 0 and (capture_row * 2 == (start_row + end_row)) and (capture_col * 2 == (start_col + end_col)) :
 						self.pos[capture_row][capture_col] = 0
 						self.pos[end_row][end_col] = self.pos[start_row][start_col]
 						self.pos[start_row][start_col] = 0
@@ -50,6 +50,7 @@ class board:
 				if abs(start_col - end_col) == 1 and abs(start_row - end_row) == 1:
 					self.pos[end_row][end_col] = self.pos[start_row][start_col]
 					self.pos[start_row][start_col] = 0
+				 	
 
 	def execute(self):
 		selected_piece = None
