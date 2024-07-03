@@ -16,6 +16,7 @@ class Pos:
         self.selected_piece = None
         self.possible_moves = []
         self.assign_positions()
+        self.players = [Player(1), Player(-1)]  # Two players
 
     def assign_positions(self):
         for row in range(ROW):
@@ -46,14 +47,14 @@ class Pos:
             for move in self.possible_moves:
                 pygame.draw.rect(self.screen, "purple", (move[1] * SQUARE_SIZE, move[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 3)
 
-    def update_cangoto(self, turn):
+    def update_cangoto(self):
         mandatory = set()
         can_goto = []
         for row in range(ROW):
             can_goto.append([])
             for col in range(COL):
                 can_goto[row].append([])
-                if self.pos[row][col] != 0 and self.pos[row][col] * turn > 0:
+                if self.pos[row][col] != 0:
                     color = self.pos[row][col]
                     opp = {1: [-1, 2], -1: [1, 3], 2: [1, 3], 3: [-1, 2]}
                     if color != 1:
@@ -83,7 +84,7 @@ class Pos:
     def move_piece(self, start, end):
         start_row, start_col = start
         end_row, end_col = end
-        all_possible_moves, mandatory_moves = self.update_cangoto(self.turn)
+        all_possible_moves, mandatory_moves = self.update_cangoto()
         possible_moves = all_possible_moves[start_row][start_col]
 
         def swap(pos1, pos2):
@@ -131,7 +132,7 @@ class Pos:
         for row in range(ROW):
             for col in range(COL):
                 if self.pos[row][col] == piece:
-                    can_goto, _ = self.update_cangoto(self.turn)
+                    can_goto, _ = self.update_cangoto()
                     all_moves.extend(can_goto[row][col])
         return all_moves
 
@@ -146,7 +147,7 @@ class Pos:
                     if self.selected_piece is None:
                         if self.pos[row][col] != 0 and self.pos[row][col] * self.turn > 0:
                             self.selected_piece = (row, col)
-                            self.possible_moves = self.update_cangoto(self.turn)[0][row][col]
+                            self.possible_moves = self.update_cangoto()[0][row][col]
                     else:
                         if self.move_piece(self.selected_piece, (row, col)):
                             self.turn *= -1
@@ -159,6 +160,11 @@ class Pos:
             pygame.display.flip()
             self.clock.tick(60)
         pygame.quit()
+
+class Player:
+    def __init__(self, color):
+        self.color = color
+        self.selected_piece = None
 
 game = Pos()
 game.execute()
