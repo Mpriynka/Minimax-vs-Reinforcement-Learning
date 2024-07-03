@@ -29,9 +29,16 @@ class pos:
 				pygame.draw.rect(self.screen, color, (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 				if self.pos[row][col] == -1:
 					pygame.draw.circle(self.screen, "green",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+				
 				elif self.pos[row][col] == 1:
 					pygame.draw.circle(self.screen, "blue",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+				
+				elif self.pos[row][col] == 2:
+					pygame.draw.circle(self.screen, "orange",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
 					
+				elif self.pos[row][col] == 3:
+					pygame.draw.circle(self.screen, "yellow",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+										
 	def update_cangoto(self):
 		mandatory = set()
 		can_goto = []
@@ -41,7 +48,7 @@ class pos:
 				can_goto[row].append([])
 				if self.pos[row][col] != 0:
 					color = self.pos[row][col]
-					opp = {1: [-1], -1: [1]}
+					opp = {1: [-1, 2], -1: [1, 3], 2: [1,3], 3:[-1,2]}
 					if color != 1:
 						if col < 7 and row < 7 and self.pos[row + 1][col + 1] == 0:
 							can_goto[row][col].append((row + 1, col + 1))
@@ -102,17 +109,14 @@ class pos:
 				capture_row = (start_row + end_row) // 2
 				capture_col = (start_col + end_col) // 2
 				self.pos[capture_row][capture_col] = 0
-				self.pos[end_row][end_col] = self.pos[start_row][start_col]
-				self.pos[start_row][start_col] = 0
+				swap(start, end)
 
-		# if (self.pos[end_row][end_col] == 'blue' and end_row == 0) :
-		# 	self.pos[end_row][end_col] = 3
-		# 	pygame.draw.circle(self.screen, "yellow",((end_col * SQUARE_SIZE) + SQUARE_SIZE // 2, (end_row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-		# 	# self.pos[end_row][end_col] == 'yellow'
-		# elif (self.pos[end_row][end_col] == 'green' and end_row == 7):
-		# 	self.pos[end_row][end_col] = 2
-		# 	pygame.draw.circle(self.screen, "orange",((end_col * SQUARE_SIZE) + SQUARE_SIZE // 2, (end_row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-		# 	# self.pos[end_row][end_col] == 'orange'
+		if (self.pos[end_row][end_col] == 1 and end_row == 0) :
+			self.pos[end_row][end_col] = 3
+			
+		elif (self.pos[end_row][end_col] == -1 and end_row == 7):
+			self.pos[end_row][end_col] = 2
+
 		return True
 
 	def execute(self):
