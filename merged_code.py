@@ -85,24 +85,25 @@ class pos:
 			self.pos[pos2[0]][pos2[1]] = self.pos[pos1[0]][pos1[1]]
 			self.pos[pos1[0]][pos1[1]] = 0
 
+		print(possible_moves)
+		print(mandatory_moves)
+
 		if end not in possible_moves:
 			return False
 		
-		elif start in mandatory_moves:
-			swap(start, end)
-
+		elif len(mandatory_moves) != 0 and (start not in mandatory_moves):
+			return False
+		
 		else:
-
 			if abs(start_col - end_col) == 1 and abs(start_row - end_row) == 1:
 				swap(start, end)
 
 			elif abs(end_col - start_col) == 2 and abs(end_row - start_row) == 2:
 				capture_row = (start_row + end_row) // 2
 				capture_col = (start_col + end_col) // 2
-				if self.pos[capture_row][capture_col] != 0:
-					self.pos[capture_row][capture_col] = 0
-					self.pos[end_row][end_col] = self.pos[start_row][start_col]
-					self.pos[start_row][start_col] = 0
+				self.pos[capture_row][capture_col] = 0
+				self.pos[end_row][end_col] = self.pos[start_row][start_col]
+				self.pos[start_row][start_col] = 0
 
 		# if (self.pos[end_row][end_col] == 'blue' and end_row == 0) :
 		# 	self.pos[end_row][end_col] = 3
@@ -136,6 +137,5 @@ class pos:
 
 game = pos()
 game.execute()
-
 
 
