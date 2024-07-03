@@ -12,7 +12,7 @@ class Pos:
         self.screen = pygame.display.set_mode((SIZE, SIZE))
         self.clock = pygame.time.Clock()
         self.pos = [[0 for _ in range(COL)] for _ in range(ROW)]
-        self.turn = 1 
+        self.turn = 1  # Start with player 1
         self.selected_piece = None
         self.possible_moves = []
         self.assign_positions()
@@ -45,9 +45,9 @@ class Pos:
                 
             if self.selected_piece:
                 row, col = self.selected_piece
-                pygame.draw.rect(self.screen, "red", (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 3)
+                pygame.draw.rect(self.screen, "red", (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 2)
                 for move in self.possible_moves:
-                    pygame.draw.rect(self.screen, "purple", (move[1] * SQUARE_SIZE, move[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 3)
+                    pygame.draw.rect(self.screen, "purple", (move[1] * SQUARE_SIZE, move[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 2)
 
     def update_cangoto(self):
         mandatory1 = set()
@@ -120,6 +120,16 @@ class Pos:
                     capture_col = (start_col + end_col) // 2
                     self.pos[capture_row][capture_col] = 0
                     swap(start, end)
+
+        if self.pos[start_row][start_col] == 1:
+            moves(self, mandatory_moves2)
+
+        elif self.pos[start_row][start_col] == -1:
+            moves(self, mandatory_moves1)
+
+        else:
+            mandatory_moves3 = mandatory_moves1.union(mandatory_moves2)
+            moves(self, mandatory_moves3)
 
         if (self.pos[end_row][end_col] == 1 and end_row == 0):
             self.pos[end_row][end_col] = 3
