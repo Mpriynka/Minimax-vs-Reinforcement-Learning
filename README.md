@@ -4,8 +4,10 @@ In our project, we aim to develop an engaging Checkers game using Pygame, featur
 
 To achieve this, we have implemented two distinct algorithms: Minimax and Reinforcement Learning (RL)
 1. The Minimax algorithm provides a traditional approach to decision-making in board games by exploring all possible moves and their outcomes recursively\
-2. On the other hand, RL employs a learning-based approach, continuously improving gameplay through interaction and feedback.\
-Our primary goal is to compare and analyze the performance of these algorithms within the context of Checkers gameplay. We will evaluate their efficiency, accuracy, and overall effectiveness in providing a challenging and enjoyable experience for players.\
+2. On the other hand, RL employs a learning-based approach, continuously improving gameplay through interaction and feedback.\  
+
+Our primary goal is to compare and analyze the performance of these algorithms within the context of Checkers gameplay. We will evaluate their efficiency, accuracy, and overall effectiveness in providing a challenging and enjoyable experience for players.\  
+
 Through rigorous testing and analysis, we aim to uncover the strengths and weaknesses of each approach, contributing valuable insights to the field of AI in gaming.\
 
 ## Workflow
