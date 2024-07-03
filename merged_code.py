@@ -1,5 +1,4 @@
 import pygame
-import numpy
 
 SIZE = 800
 ROW, COL = 8, 8
@@ -23,23 +22,31 @@ class Pos:
             for col in range(COL):
                 if (row + col) % 2:
                     if row < 3:
-                        self.pos[row][col] = -1
+                        self.pos[row][col] = -1  # Black pieces
                     elif row > 4:
-                        self.pos[row][col] = 1
+                        self.pos[row][col] = 1  # Red pieces
 
     def create(self):
+        light_color = (245, 222, 179)  # Beige
+        dark_color = (139, 69, 19)  # Brown
+        red_color = (255, 0, 0)  # Red
+        black_color = (0, 0, 0)  # Black
+        king_color = (255, 215, 0)  # Gold for kings
+        
         for row in range(ROW):
             for col in range(COL):
-                color = "white" if (row + col) % 2 == 0 else "black"
+                color = light_color if (row + col) % 2 == 0 else dark_color
                 pygame.draw.rect(self.screen, color, (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
                 if self.pos[row][col] == -1:
-                    pygame.draw.circle(self.screen, "green", ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                    pygame.draw.circle(self.screen, black_color, ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                 elif self.pos[row][col] == 1:
-                    pygame.draw.circle(self.screen, "blue", ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                    pygame.draw.circle(self.screen, red_color, ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                 elif self.pos[row][col] == 2:
-                    pygame.draw.circle(self.screen, "orange", ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                    pygame.draw.circle(self.screen, black_color, ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                    pygame.draw.circle(self.screen, king_color, ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 4 - SPACE)
                 elif self.pos[row][col] == 3:
-                    pygame.draw.circle(self.screen, "yellow", ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                    pygame.draw.circle(self.screen, red_color, ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                    pygame.draw.circle(self.screen, king_color, ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 4 - SPACE)
 
         if self.selected_piece:
             row, col = self.selected_piece
@@ -146,8 +153,8 @@ class Pos:
         for row in range(ROW):
             for col in range(COL):
                 if self.pos[row][col] == piece:
-                    possible_moves, _ = self.update_cangoto()
-                    all_moves.extend(possible_moves[row][col])
+                    can_goto, _ = self.update_cangoto()
+                    all_moves.extend(can_goto[row][col])
         return all_moves
 
     def execute(self):
@@ -159,14 +166,17 @@ class Pos:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE, x // SQUARE_SIZE
                     if self.selected_piece is None:
-                        if self.pos[row][col] != 0:
+                        if self.pos[row][col] != 0 and self.pos[row][col] * self.turn > 0:
                             self.selected_piece = (row, col)
-                            self.possible_moves, _ = self.update_cangoto()
+                            self.possible_moves = self.update_cangoto()[0][row][col]
                     else:
                         if self.move_piece(self.selected_piece, (row, col)):
-                            self.turn = -self.turn  # Switch turns
-                        self.selected_piece = None
-
+                            self.turn *= -1
+                            self.selected_piece = None
+                            self.possible_moves = []
+                        else:
+                            self.selected_piece = None
+                            self.possible_moves = []
             self.create()
             pygame.display.flip()
             self.clock.tick(60)
