@@ -4,6 +4,9 @@ SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
+black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
+empty = ['', '', '', '', '', '', '', '']
+white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
 pygame.init()
 
 class checkers:
@@ -11,31 +14,19 @@ class checkers:
         self.running = True
         self.screen = pygame.display.set_mode((SIZE, SIZE))
         self.clock = pygame.time.Clock()
-        self.board = self.init_board()
-        self.can_goto = self.update_cangoto()
         self.mandatory = set()
-
-
-
-
-    def init_board(self):
-        black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
-        empty = ['', '', '', '', '', '', '', '']
-        white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
-        board = np.array([black[:-1], black[1:], black[:-1],empty, empty, white[:-1], white[1:], white[:-1]])
-        ind = 0
+        self.board = np.array([black[:-1], black[1:], black[:-1],empty, empty, white[:-1], white[1:], white[:-1]])
         for row in range(0, 8):
             for col in range(0, 8):
                 if (row + col) % 2 == 1:
                     pygame.draw.rect(self.screen, "white", (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
                 else:
                     pygame.draw.rect(self.screen, "green", (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
-                    if board[row][col] == 'W':
+                    if self.board[row][col] == 'W':
                         pygame.draw.circle(self.screen, "white",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-                    elif board[row][col] == 'B':
+                    elif self.board[row][col] == 'B':
                         pygame.draw.circle(self.screen, "red",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-            ind += 1
-        return board
+        self.can_goto = self.update_cangoto()
 
 
 
@@ -86,11 +77,22 @@ class checkers:
 
 
     def move(self, pos1, pos2):
-        if pos1 not in self.mandatory or (abs(pos1[0] - pos2[0]) != 2 and abs(pos1[1] - pos2[1]) != 2):
+        if len(self.mandatory) != 0 and (pos1 not in self.mandatory or (abs(pos1[0] - pos2[0]) != 2 and abs(pos1[1] - pos2[1]) != 2)):
             return False
 
+        print (pos1, pos2)
+
         if pos2 in self.can_goto[pos1[0]][pos1[1]]:
+            pygame.draw.rect(self.screen, "purple", (pos1[1] * SQUARE_SIZE, pos1[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+            
             def swap(pos1, pos2):
+                pygame.draw.rect(self.screen, "green", (pos1[1] * SQUARE_SIZE, pos1[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+                
+                if self.board[pos1[0]][pos1[1]] == 'W':
+                    pygame.draw.circle(self.screen, "white",((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                else:
+                    pygame.draw.circle(self.screen, "red",((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                
                 self.board[pos1[0]][pos1[1]], self.board[pos2[0]][pos2[1]] = self.board[pos2[0]][pos2[1]], self.board[pos1[0]][pos1[1]]
 
             if abs(pos1[0] - pos2[0]) == 1 and abs(pos1[1] - pos2[1]) == 1:
@@ -98,6 +100,7 @@ class checkers:
 
             elif abs(pos1[0] - pos2[0]) == 2 and abs(pos1[1] - pos2[1]) == 2:
                  self.swap(pos1, pos2)
+                 pygame.draw.rect(self.screen, "green", ( ((pos1[1] + pos2[1]) // 2) * SQUARE_SIZE, ((pos1[0] + pos2[0]) // 2) * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
                  self.board[(pos1[0] + pos2[0]) // 2][(pos1[1] + pos2[1]) // 2] = ''
 
             else:
@@ -121,17 +124,17 @@ class checkers:
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
-                    if selected_piece is None:
-                        if self.board[row][col] != '':
-                            selected_piece = (row, col)
-                        else:
-                            self.move(selected_piece, (row, col))
-                            selected_piece = None
-            pygame.display.flip()
-            self.clock.tick(60)
+                    if selected_piece is None and self.board[row][col] != '':
+                        selected_piece = (row, col)
+                    else:
+                        self.move(selected_piece, (row, col))
+                        selected_piece = None
+                pygame.display.flip()
+                self.clock.tick(60)
 
 
 obj = checkers()
 #obj.execute()
 #obj.move((2,0), (3,1))
 obj.execute()
+
