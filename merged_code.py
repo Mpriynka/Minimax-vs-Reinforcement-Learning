@@ -4,6 +4,7 @@ SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
+PIECE_COLOR = {-1:"green", 1: "blue", 2: "orange", 3: "yellow"}
 pygame.init()
 
 class Pos:
@@ -29,19 +30,10 @@ class Pos:
     def create(self):
         for row in range(ROW):
             for col in range(COL):
-                color = "white" if (row + col) % 2 == 0 else "black"
-                pygame.draw.rect(self.screen, color, (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
-                if self.pos[row][col] == -1:
-                    pygame.draw.circle(self.screen, "green",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-                
-                elif self.pos[row][col] == 1:
-                    pygame.draw.circle(self.screen, "blue",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-                
-                elif self.pos[row][col] == 2:
-                    pygame.draw.circle(self.screen, "orange",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-                    
-                elif self.pos[row][col] == 3:
-                    pygame.draw.circle(self.screen, "yellow",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                bg_color = "white" if (row + col) % 2 == 0 else "black"
+                pygame.draw.rect(self.screen, bg_color, (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+                if self.pos[row][col] != 0:
+                    pygame.draw.circle(self.screen, PIECE_COLOR[self.pos[row][col]], ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                 
             if self.selected_piece:
                 row, col = self.selected_piece
