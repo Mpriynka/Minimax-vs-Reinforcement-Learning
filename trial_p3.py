@@ -106,7 +106,7 @@ class checkers:
 
         print (pos1, pos2)
 
-        if len(self.can_goto[pos1[0]][pos1[1]]) != 0 and pos2 in self.can_goto[pos1[0]][pos1[1]]:
+        if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
             def swap(pos1, pos2):
                 color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
