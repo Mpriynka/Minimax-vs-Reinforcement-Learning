@@ -1,4 +1,3 @@
-
 ################## RED PLAYS FIRST ####################
 
 import numpy as np
@@ -179,5 +178,3 @@ obj = checkers()
 obj.execute()
 for line in obj.board:
     print (line)
-
-
