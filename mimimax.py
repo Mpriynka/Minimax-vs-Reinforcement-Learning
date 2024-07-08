@@ -5,18 +5,46 @@ def evaluate_board(self) -> int:
 	piece_score = 100
 	king_score = 200
 
+	def can_capture(row :int, col :int) -> bool:
+		possible = {[row - 1, col - 1], [row + 1, col + 1], [row - 1, col + 1], [row + 1, col -1]}
+		opp = {'W' : ['B', 'P'], 'Y' : ['B', 'P'], 'B' :['W', 'Y'], 'P' :['W', 'Y']}
+		for move in possible:
+			r, c = move
+			if (board[r][c] in opp[board[r + 1][c + 1]])  and board[r - 1][c - 1] == '':
+				return True
+			elif (board[r][c] in opp[board[r - 1][c - 1]]) and self.pos[r + 1][c + 1] == 0:
+				return True
+			elif (board[r][c] in opp[board[r + 1][c - 1]]) and self.pos[r - 1][c + 1] == 0:
+				return True
+			elif (board[r][c] in opp[board[r - 1][c + 1]]) and self.pos[r + 1][c - 1] == 0:
+				return True
+		return False
+
 	for row in range(8):
 		for col in range(8):
 			piece = board[row][col]
 			if piece == 'W':
 				score += piece_score
+
+				if can_capture(row, col):
+					score += capture
 			elif piece == 'Y':
 				score += king_score
+
+				if can_capture(row, col):
+					score += capture
 			elif piece == 'B':
 				score -= piece_score
+
+				if can_capture(row, col):
+					score -= capture
 			elif piece == 'P':
 				score -= king_score
+
+				if can_capture(row, col):
+					score -= capture
 			
+
 			if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
 				if (piece == 'W' or piece == 'Y'):
 					score += good_pos
