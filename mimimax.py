@@ -1,18 +1,28 @@
-def evalute_board(self) -> int:
+def evaluate_board(self) -> int:
 	score = 0
 	good_pos = 50
+	capture = 70
 	piece_score = 100
 	king_score = 200
+
 	for row in range(8):
 		for col in range(8):
-			if board[row][col] == 'W':
+			piece = board[row][col]
+			if piece == 'W':
 				score += piece_score
-			elif board[row][col] == 'Y':
+			elif piece == 'Y':
 				score += king_score
-			elif board[row][col] == 'B':
+			elif piece == 'B':
 				score -= piece_score
-			elif board[row][col] == 'P':
+			elif piece == 'P':
 				score -= king_score
+			
+			if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
+				if (piece == 'W' or piece == 'Y'):
+					score += good_pos
+				elif piece == 'B' or piece == 'P':
+					score -= good_pos
+		
 	return score		
 
 
