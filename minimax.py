@@ -10,33 +10,18 @@ def evaluate_board(self) -> int:
 		opp = {'W' : ['B', 'P'], 'Y' : ['B', 'P'], 'B' :['W', 'Y'], 'P' :['W', 'Y']}
 		for move in possible:
 			r, c = move
-<<<<<<< HEAD
 			if (board[r][c] in opp[board[r + 1][c + 1]])  and self.board[r - 1][c - 1] == '':
 				return True
-			elif (board[r][c] in opp[board[r - 1][c - 1]]) and self.board[r + 1][c + 1] == 0:
+			elif (board[r][c] in opp[board[r - 1][c - 1]]) and self.board[r + 1][c + 1] == '':
 				return True
-			elif (board[r][c] in opp[board[r + 1][c - 1]]) and self.board[r - 1][c + 1] == 0:
+			elif (board[r][c] in opp[board[r + 1][c - 1]]) and self.board[r - 1][c + 1] == '':
 				return True
-			elif (board[r][c] in opp[board[r - 1][c + 1]]) and self.board[r + 1][c - 1] == 0:
-=======
-			if (board[r][c] in opp[board[r + 1][c + 1]])  and board[r - 1][c - 1] == '':
-				return True
-			elif (board[r][c] in opp[board[r - 1][c - 1]]) and self.pos[r + 1][c + 1] == 0:
-				return True
-			elif (board[r][c] in opp[board[r + 1][c - 1]]) and self.pos[r - 1][c + 1] == 0:
-				return True
-			elif (board[r][c] in opp[board[r - 1][c + 1]]) and self.pos[r + 1][c - 1] == 0:
->>>>>>> 2eeb9316f8d2eb4fbd0fbc709155dcae0be8b257
-				return True
+			elif (board[r][c] in opp[board[r - 1][c + 1]]) and self.board[r + 1][c - 1] == '':
 		return False
 
 	for row in range(8):
 		for col in range(8):
-<<<<<<< HEAD
 			piece = self.board[row][col]
-=======
-			piece = board[row][col]
->>>>>>> 2eeb9316f8d2eb4fbd0fbc709155dcae0be8b257
 			if piece == 'W':
 				score += piece_score
 
