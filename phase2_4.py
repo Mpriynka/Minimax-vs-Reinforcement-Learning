@@ -140,7 +140,6 @@ class checkers:
                 self.running = False
 #######################################################################################################################################
 
-
 def evaluate_board(self) -> int:
 	score = 0
 	good_pos = 50
@@ -158,13 +157,22 @@ def evaluate_board(self) -> int:
 				score -= piece_score
 			elif piece == 'P':
 				score -= king_score
-			if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
-				if (piece == 'W' or piece == 'Y'):
-					score += good_pos
-				elif piece == 'B' or piece == 'P':
-					score -= good_pos
-	return score
+			if piece != "":
+				if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
+					if (piece == 'W' or piece == 'Y'):
+						score += good_pos
+					elif piece == 'B' or piece == 'P':
+						score -= good_pos
 
+				capture_moves = self.can_goto[row][col]
+				if capture_moves:
+					for move in capture_moves:
+						if abs(move[0] -row) == 2 and abs(move[1] - col) == 2:
+							if piece == 'W' or piece == 'Y':
+								score += capture
+							elif piece == 'B' or piece == 'P':
+								score -= capture
+	return score
 
 def minimax(self, board, depth :int, alpha :int, beta :int, maximizing_player :bool):
 	if depth == 0 or self.game_end():
