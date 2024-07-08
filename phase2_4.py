@@ -158,7 +158,7 @@ def evaluate_board(self) -> int:
 			elif piece == 'P':
 				score -= king_score
 			if piece != "":
-				if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
+				if (row, col) in [(0, 0), (0, 7), (7, 0), (7, 7)]:
 					if (piece == 'W' or piece == 'Y'):
 						score += good_pos
 					elif piece == 'B' or piece == 'P':
