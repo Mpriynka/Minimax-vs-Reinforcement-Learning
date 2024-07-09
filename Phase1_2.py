@@ -134,7 +134,15 @@ class checkers:
                  self.board[(pos1[0] + pos2[0]) // 2][(pos1[1] + pos2[1]) // 2] = ''
 
             self.can_goto = self.update_cangoto()
+            if self.game_end():
+                self.running = False
 
+########################################################################################################################################
+
+    def game_end(self):
+        if ('W' not in self.board and 'Y' not in self.board) or ('B' not in self.board and 'P' not in self.board) or len(self.can_goto) == 0:
+            self.running = False
+            print (f"GAME WON BY : {self.current_color}")
 
 
 #######################################################################################################################################
