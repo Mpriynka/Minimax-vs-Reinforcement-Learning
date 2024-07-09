@@ -1,3 +1,5 @@
+# Final version of basic game code: King function implemented
+
 import numpy as np
 import pygame
 SIZE = 800
