@@ -8,7 +8,7 @@ black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
 empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
 opp = {'W': ['B', 'P'], 'B': ['W', 'Y'], 'Y': ['B', 'P'], 'P': ['W', 'Y']}
-color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
+color = {'W': "white", 'B': "blue", 'Y': "yellow", 'P': "purple"}
 
 pygame.init()
 
@@ -32,13 +32,13 @@ class checkers:
                     if self.board[row][col] == 'W':
                         pygame.draw.circle(self.screen, "white", ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                     elif self.board[row][col] == 'B':
-                        pygame.draw.circle(self.screen, "red", ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+                        pygame.draw.circle(self.screen, "blue", ((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
         self.can_goto = self.possible_moves()
 
     #########################################################################################################################################
 
     def paint_green(self, pos):
-        pygame.draw.rect(self.screen, "green", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+        pygame.draw.rect(self.screen, "black", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
     ##########################################################################################################################################
 
