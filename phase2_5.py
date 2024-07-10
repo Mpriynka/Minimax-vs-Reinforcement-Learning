@@ -37,7 +37,7 @@ def evaluate_board(board) -> int:
                     score -= good_pos
     return score
 
-def minimax(board,killed,prev_player, current_player, depth :int, maximizing_player :bool):
+def minimax(board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
     if depth == 0:
         return evaluate_board(board), (prev_player, current_player)
 
@@ -52,21 +52,21 @@ def minimax(board,killed,prev_player, current_player, depth :int, maximizing_pla
                 if len(possible_pos2) != 0:
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
-                        temp_board, killed = move_in_board(board, pos1, pos2)
+                        temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
 
-                        print ("max board before rec ", depth)
-                        for line in temp_board:
-                            print (line)
-                        print ("max")
+                        #print ("max board before rec ", depth)
+                        #for line in temp_board:
+                         #   print (line)
+                        #print ("max")
                         evalu,_ = minimax(temp_board, killed, pos1,  pos2, depth - 1, False)
-                        for line in temp_board:
-                            print (line)
-                        print ("max board after rec ",depth)
+                        #for line in temp_board:
+                         #   print (line)
+                        #print ("max board after rec ",depth)
 
                         max_eval = max(max_eval, evalu)
                         if max_eval == evalu:
                             best_move = (pos1, pos2)
-        print("inside max best_move: ", best_move)
+        #print("inside max best_move: ", best_move)
         return max_eval, best_move
 
     else:
@@ -79,20 +79,20 @@ def minimax(board,killed,prev_player, current_player, depth :int, maximizing_pla
                 if len(possible_pos2) != 0:
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
-                        temp_board, killed = move_in_board(board, pos1, pos2)
+                        temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
 
-                        print ("min board before rec ", depth)
-                        for line in temp_board:
-                            print (line)
-                        print ("min")
+                        #print ("min board before rec ", depth)
+                        #for line in temp_board:
+                         #   print (line)
+                        #print ("min")
                         evalu,_ = minimax(temp_board, killed,pos1,  pos2, depth - 1, True)
-                        for line in temp_board:
-                            print (line)
-                        print ("min board after rec ", depth)
+                        #for line in temp_board:
+                         #   print (line)
+                        #print ("min board after rec ", depth)
                         min_eval = min(min_eval, evalu)
                         if min_eval == evalu:
                             best_move = (pos1, pos2)
-        print("inside min best_move: ", best_move)
+        #print("inside min best_move: ", best_move)
         return min_eval, best_move
 
 
