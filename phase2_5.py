@@ -72,7 +72,7 @@ def minimax (board, killed, prev_player, current_player, depth :int, maximizing_
 ################################################################################################################################
 
 def update_possible_moves (board, killed, current_player):
-    current_color = board[current_player[0]][current_player[1]]
+    current_color, mandatory = board[current_player[0]][current_player[1]], set()
     def can_go_to(row, col):
         can_goto = []
         piece_color = board[row][col]
@@ -100,8 +100,8 @@ def update_possible_moves (board, killed, current_player):
                 can_goto.append((row - 2, col - 2))
                 mandatory.add((row,col))
         return can_goto
-    
-    mandatory, can_goto_list, zigzag, game_over = set(), [], False, False
+
+    can_goto_list, zigzag, game_over = [], False, False
     # if zigzag possible, current players can goto positions
     if killed:
         current_cangoto = can_go_to(current_player[0], current_player[1])
@@ -125,8 +125,16 @@ def update_possible_moves (board, killed, current_player):
             killed = False
             for row in range(0, 8):
                 for col in range(0, 8):
-                    if (row, col) not in mandatory :
+                    if (row, col) not in mandatory:
                         can_goto_list[row][col] = []
+                    else:
+                        pos1, remove = (row, col), set()
+                        for pos2 in can_goto_list[row][col]:
+                            if abs(pos1[0] - pos2[0]) != 2 or abs(pos1[1] - pos2[1]) != 2:
+                                remove.add(pos2)
+                        for pos2 in remove:
+                            (can_goto_list[row][col]).remove(pos2)
+
     if ('W' not in board and 'Y' not in board) or ('B' not in board and 'P' not in board):
         game_over = True
 
