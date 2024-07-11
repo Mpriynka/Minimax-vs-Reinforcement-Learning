@@ -134,8 +134,8 @@ def update_possible_moves (board, killed, current_player):
                                 remove.add(pos2)
                         for pos2 in remove:
                             (can_goto_list[row][col]).remove(pos2)
-
-    if ('W' not in board and 'Y' not in board) or ('B' not in board and 'P' not in board):
+    cannot_go_anywhere = len([True for ele in can_goto_list if ele == [[],[],[],[],[],[],[],[]]]) == 8
+    if ('W' not in board and 'Y' not in board) or ('B' not in board and 'P' not in board) or cannot_go_anywhere:
         game_over = True
 
     return can_goto_list, zigzag, killed, game_over
