@@ -6,6 +6,7 @@ import random
 epsilon = 0.1
 learning_rate = 0.1
 discount_rate = 0.9
+Q_table = dict()
 
 SIZE = 800
 ROW, COL = 8, 8
@@ -19,7 +20,8 @@ color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 pygame.init()
 
 
-##############################################################################################################################
+
+
 
 def board_to_str(state):
     str_state = ''
@@ -86,7 +88,7 @@ def minimax (board, killed, prev_player, current_player, depth :int, maximizing_
                             best_move = (pos1, pos2)
         return min_eval, best_move
 
-################################################################################################################################
+
 
 def update_possible_moves (board, killed, current_player):
     current_color, mandatory = board[current_player[0]][current_player[1]], set()
@@ -155,7 +157,6 @@ def update_possible_moves (board, killed, current_player):
     cannot_go_anywhere = len([True for ele in can_goto_list if ele == [[],[],[],[],[],[],[],[]]]) == 8
     if ('W' not in board and 'Y' not in board) or ('B' not in board and 'P' not in board) or cannot_go_anywhere:
         game_over = True
-
     return can_goto_list, zigzag, killed, game_over
 
 
@@ -170,7 +171,7 @@ def valid_moves(board, killed, current_player):
                     valid_moves.append(((row, col), pos2))
     return valid_moves
 
-########################################################################################################################################
+
 
 def move_in_board (board, pos1, pos2):
     current_color = board[pos1[0]][pos1[1]]
@@ -191,7 +192,6 @@ def move_in_board (board, pos1, pos2):
     return board, killed
 
 ########################################################################################################################################
-########################################################################################################################################
 
 class checkers:
 
@@ -205,9 +205,6 @@ class checkers:
         self.killed = False
         self.zigzag = False
         self.init_graphics()
-        self.Q_table = dict()
-        self.learning_rate = 0.1
-        self.discount_factor = 0.9
 
 
 
@@ -225,8 +222,10 @@ class checkers:
         self.can_goto = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)], [], [(3, 1), (3, 3)], [], [(3, 3), (3, 5)], [], [(3, 5), (3, 7)], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 
 
+
     def paint_green(self, pos):
         pygame.draw.rect(self.screen, "green", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+
 
 
     def update_graphics(self, pos1, pos2):
@@ -234,6 +233,8 @@ class checkers:
         pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]], ((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
         if self.killed:
             self.paint_green( ((pos1[0] + pos2[0]) // 2, (pos1[1] + pos2[1]) // 2) )
+
+
 
 
     def move (self, pos1, pos2):
@@ -247,42 +248,44 @@ class checkers:
             if game_over:
                 self.running = False
                 print (f"GAME WON BY : {self.current_color}")
-                for line in self.Q_table:
-                    print (line)
 
 
 #######################################################################################################################################
+    
+
     def choose_action(self, state):
         str_state = board_to_str(state)
-        if np.random.rand() < epsilon or str_state not in self.Q_table:
-            return random.choice(valid_moves(state, self.killed, self.current_player))
+        if np.random.rand() < epsilon or str_state not in Q_table:
+            return  random.choice(valid_moves(state, self.killed, self.current_player))
         else:
-            actions = valid_moves(state, self.killed, self.current_player)
-            max_q, best_action = 0, actions[1]
-            for st in self.Q_table:
-                for move in st:
-                    if self.Q_table[st][move] > max_q:
-                        max_q = self.Q_table[st][move]
-                        best_action = move
+            max_q, best_action = -10000, 0
+            for move in Q_table[str_state].keys():
+                if Q_table[str_state][move] >= max_q:
+                    max_q = Q_table[str_state][move]
+                    best_action = move
             return best_action
 
     def learn(self, current_state, action, reward, next_state):
         str_current_state = board_to_str(current_state)
         str_next_state = board_to_str(next_state)
-        if str_current_state not in self.Q_table:
-            self.Q_table[str_current_state] = dict()
-            for action in valid_moves(current_state, self.killed, self.current_player):
-                self.Q_table[str_current_state][action] = 0
 
+        if str_current_state not in Q_table.keys():
+            Q_table[str_current_state] = dict()
+            for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
+                Q_table[str_current_state][action] = 0
+            
         next_best_score = 0
-        if str_next_state in self.Q_table:
-            for act in self.Q_table[str_next_state]:
-                next_best_score = max(self.Q_table[str_next_state][act], next_best_score)
-        self.Q_table[str_current_state][action] += learning_rate * (reward + discount_rate * next_best_score - self.Q_table[str_current_state][action])
+        if str_next_state in Q_table:
+            for act in Q_table[str_next_state]:
+                next_best_score = max(Q_table[str_next_state][act], next_best_score)
+        
+        Q_table[str_current_state][action] += (learning_rate * (reward + discount_rate * next_best_score - Q_table[str_current_state][action]))
 
 #########################################################################################################################################
 
     def rl_play(self):
+        #if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
+        #    return
         action = self.choose_action(deepcopy(self.board))
         next_state, killed = move_in_board(deepcopy(self.board), action[0], action[1])
         reward = evaluate_board(next_state)
@@ -294,11 +297,12 @@ class checkers:
 
 
     def minimax_play(self):
-        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, 3, True)
+        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, 1, True)
         self.move(best_move[0], best_move[1])
         while self.zigzag:
-            evalu, best_move = minimax(self.board, self.killed, (0,0), self.current_player, 3, True)
+            evalu, best_move = minimax(self.board, self.killed, (0,0), self.current_player, 1, True)
             self.move(best_move[0], best_move[1])
+
 
     def execute (self):
         selected_piece = None
@@ -317,16 +321,36 @@ class checkers:
                         self.move(selected_piece, (row, col))
                         # Bot turn
                         if selected_piece != None and not self.zigzag and self.running:
-                            self.rl_play()
+                            if mode == "Human vs Minimax" : self.minimax_play()
+                            else                          : self.rl_play()
                         selected_piece = None
                 pygame.display.flip()
                 self.clock.tick(60)
 
 ###################################################################################################################################
 
-obj = checkers()
-obj.execute()
-for line in obj.Q_table:
-    print (line)
+def human_vs_bot(mode = "Human vs Minimax"):
+    obj = checkers(mode)
+    obj.execute()
+
+def train_RL():
+    for ep in range(10):
+        obj = checkers()
+        while obj.running:
+            obj.rl_play()
+            if obj.running:
+                obj.minimax_play()
+
+train_RL()
+print (Q_table)
+
+
+'''
+human_vs_bot("Human vs RL")
+'''
+
+
+'''
 for line in obj.board:
     print (line)
+'''
