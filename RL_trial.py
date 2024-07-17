@@ -273,9 +273,7 @@ class checkers:
             Q_table[str_current_state] = dict()
             for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
                 Q_table[str_current_state][action] = 0
-        else:
-            print(":::::::::::::ACTION::::::::::::", action)
-            print("CURRENT STATE VALID MOVES: ", Q_table[str_current_state])
+
         next_best_score = 0
         if str_next_state in Q_table:
             for act in Q_table[str_next_state]:
@@ -323,15 +321,15 @@ class checkers:
                         self.move(selected_piece, (row, col))
                         # Bot turn
                         if selected_piece != None and not self.zigzag and self.running:
-                            if mode == "Human vs Minimax Bot" : self.minimax_play()
-                            elif mode == "Human vs RL Bot" : self.rl_play()
+                            if mode == "Minimax Bot" : self.minimax_play()
+                            elif mode == "RL Bot" : self.rl_play()
                         selected_piece = None
                 pygame.display.flip()
                 self.clock.tick(60)
 
 ###################################################################################################################################
 
-def human_vs_bot(mode = "Human vs Minimax Bot"):
+def human_vs_bot(mode = "Human"):
     obj = checkers()
     obj.execute(mode)
 
@@ -346,13 +344,21 @@ def train_RL():
                 obj.minimax_play()
                 moves += 1
 
+
+
+
+# BOT TRAINING :
 train_RL()
 print (Q_table)
 
-'''
-human_vs_bot("Human vs RL Bot")
-'''
 
+# HUMAN VS
+'''
+human_vs_("RL Bot")
+human_vs_("Minimax Bot")
+human_vs_("Human")
+'''
+#PRINT BOARD
 '''
 for line in obj.board:
     print (line)
