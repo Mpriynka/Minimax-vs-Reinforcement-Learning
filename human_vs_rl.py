@@ -251,7 +251,7 @@ class checkers:
 
 
 #######################################################################################################################################
-    
+
 
     def choose_action(self, state):
         str_state = board_to_str(state)
@@ -278,7 +278,7 @@ class checkers:
         if str_next_state in Q_table:
             for act in Q_table[str_next_state]:
                 next_best_score = max(Q_table[str_next_state][act], next_best_score)
-        
+
         Q_table[str_current_state][action] += (learning_rate * (reward + discount_rate * next_best_score - Q_table[str_current_state][action]))
 
 #########################################################################################################################################
@@ -329,7 +329,7 @@ class checkers:
 
 ###################################################################################################################################
 
-def human_vs_bot(mode = "Human"):
+def human_vs_(mode = "Human"):
     obj = checkers()
     obj.execute(mode)
 
@@ -346,15 +346,16 @@ def train_RL():
 
 
 
-
+'''
 # BOT TRAINING :
 train_RL()
 print (Q_table)
-
+'''
 
 # HUMAN VS
-'''
+
 human_vs_("RL Bot")
+'''
 human_vs_("Minimax Bot")
 human_vs_("Human")
 '''
