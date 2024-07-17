@@ -255,7 +255,7 @@ class checkers:
 
     def choose_action(self, state):
         str_state = board_to_str(state)
-        if np.random.rand() < epsilon or str_state not in Q_table:
+        if np.random.rand() < epsilon or str_state not in Q_table.keys():
             return  random.choice(valid_moves(state, self.killed, self.current_player))
         else:
             max_q, best_action = -10000, 0
@@ -273,7 +273,9 @@ class checkers:
             Q_table[str_current_state] = dict()
             for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
                 Q_table[str_current_state][action] = 0
-            
+        else:
+            print(":::::::::::::ACTION::::::::::::", action)
+            print("CURRENT STATE VALID MOVES: ", Q_table[str_current_state])
         next_best_score = 0
         if str_next_state in Q_table:
             for act in Q_table[str_next_state]:
@@ -284,8 +286,8 @@ class checkers:
 #########################################################################################################################################
 
     def rl_play(self):
-        #if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
-        #    return
+        if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
+            return
         action = self.choose_action(deepcopy(self.board))
         next_state, killed = move_in_board(deepcopy(self.board), action[0], action[1])
         reward = evaluate_board(next_state)
@@ -297,14 +299,14 @@ class checkers:
 
 
     def minimax_play(self):
-        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, 1, True)
+        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, 2, True)
         self.move(best_move[0], best_move[1])
         while self.zigzag:
-            evalu, best_move = minimax(self.board, self.killed, (0,0), self.current_player, 1, True)
+            evalu, best_move = minimax(self.board, self.killed, (0,0), self.current_player, 2, True)
             self.move(best_move[0], best_move[1])
 
 
-    def execute (self):
+    def execute (self, mode):
         selected_piece = None
         while self.running:
             for event in pygame.event.get():
@@ -321,34 +323,35 @@ class checkers:
                         self.move(selected_piece, (row, col))
                         # Bot turn
                         if selected_piece != None and not self.zigzag and self.running:
-                            if mode == "Human vs Minimax" : self.minimax_play()
-                            else                          : self.rl_play()
+                            if mode == "Human vs Minimax Bot" : self.minimax_play()
+                            elif mode == "Human vs RL Bot" : self.rl_play()
                         selected_piece = None
                 pygame.display.flip()
                 self.clock.tick(60)
 
 ###################################################################################################################################
 
-def human_vs_bot(mode = "Human vs Minimax"):
-    obj = checkers(mode)
-    obj.execute()
+def human_vs_bot(mode = "Human vs Minimax Bot"):
+    obj = checkers()
+    obj.execute(mode)
 
 def train_RL():
-    for ep in range(10):
+    for ep in range(100):
+        moves = 0
         obj = checkers()
-        while obj.running:
+        while moves < 150 and obj.running:
             obj.rl_play()
+            moves += 1
             if obj.running:
                 obj.minimax_play()
+                moves += 1
 
 train_RL()
 print (Q_table)
 
-
 '''
-human_vs_bot("Human vs RL")
+human_vs_bot("Human vs RL Bot")
 '''
-
 
 '''
 for line in obj.board:
