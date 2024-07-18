@@ -354,10 +354,10 @@ def human_vs_(mode = "Human"):
  
 def train_RL():
     epsilon = 0.3
-    for ep in range(500):
-        if ep % 250 == 0 and epsilon > 0:
+    for ep in range(50):
+        if ep % 25 == 0:
             print ("Episode no. : ", ep)
-            epsilon -= 0.1
+            if epsilon > 0: epsilon -= 0.1
 
         game = checkers()
         game.epsilon, moves = epsilon, 0
@@ -370,7 +370,7 @@ def train_RL():
 
         game_end_reward = 0
         str_board = board_to_str(game.board)
-        if str_board.count('W') <= str_board.count('B') : game_end_reward = 10
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 15
         else                                            : game_end_reward = -5
         for state, action in game.all_moves:
             Q_table[state][action] += game_end_reward
