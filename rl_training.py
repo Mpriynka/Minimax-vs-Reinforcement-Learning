@@ -20,7 +20,7 @@ color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 pygame.init()
 
 
-with open("training_data.json", 'r') as f:
+with open("training_data2.json", 'r') as f:
     Q_table =  json.load(f)
 
 
@@ -278,7 +278,7 @@ class checkers:
             return best_action
 
     def learn(self, current_state, str_current_state, action, reward, str_next_state):
-        if str_current_state not in Q_table.keys():
+        if str_current_state not in Q_table.keys() or action not in Q_table[str_current_state]:
             Q_table[str_current_state] = dict()
             for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
                 Q_table[str_current_state][action] = 0
@@ -351,13 +351,15 @@ def human_vs_(mode = "Human"):
     obj.execute(mode)
 
 
- 
+
 def train_RL():
-    epsilon = 0.3
-    for ep in range(50):
-        if ep % 25 == 0:
+    epsilon = 1
+    for ep in range(10000):
+        if ep % 500 == 0:
             print ("Episode no. : ", ep)
-            if epsilon > 0: epsilon -= 0.1
+            if epsilon > 0.01: epsilon -= 0.05
+            if epsilon * 100 < 1 : epsilon = 0.04
+            print ("Epsilon = ", epsilon)
 
         game = checkers()
         game.epsilon, moves = epsilon, 0
@@ -370,23 +372,24 @@ def train_RL():
 
         game_end_reward = 0
         str_board = board_to_str(game.board)
-        if str_board.count('W') <= str_board.count('B') : game_end_reward = 15
-        else                                            : game_end_reward = -5
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 13
+        else                                            : game_end_reward = -6
         for state, action in game.all_moves:
-            Q_table[state][action] += game_end_reward
+            if action in Q_table[state].keys():
+                Q_table[state][action] += game_end_reward
 
 
 
 
 # BOT TRAINING :
 train_RL()
-with open("training_data.json", 'w') as f:
+with open("training_data2.json", 'w') as f:
     json.dump(Q_table, f)
 
 
 print ("########### PRINTING DATA IN JSON FILE ###############")
 data = 0
-with open("training_data.json", 'r') as f:
+with open("training_data2.json", 'r') as f:
     data = json.load(f)
 #print (data)
 
