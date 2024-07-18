@@ -4,8 +4,7 @@ from copy import deepcopy
 import random
 import json
 
-epsilon = 0.1
-learning_rate = 0.1
+learning_rate = 0.4
 discount_rate = 0.9
 Q_table = dict()
 
@@ -49,6 +48,14 @@ def evaluate_board (board) -> int:
                 elif piece == 'B' or piece == 'P':
                     score -= 50
     return score
+
+
+def evaluate_reward(board, current_player, killed):
+    reward = 0
+    if killed : reward += 1
+    return reward
+
+
 
 
 def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
@@ -206,6 +213,8 @@ class checkers:
         self.current_color = 'W'
         self.killed = False
         self.zigzag = False
+        self.all_moves = []
+        self.epsilon = 1
         self.init_graphics()
 
 
@@ -257,7 +266,7 @@ class checkers:
 
     def choose_action(self, state):
         str_state = board_to_str(state)
-        if np.random.rand() < epsilon or str_state not in Q_table.keys():
+        if np.random.rand() < self.epsilon or str_state not in Q_table.keys():
             return  random.choice(valid_moves(state, self.killed, self.current_player))
         else:
             max_q, best_action = -10000, 0
@@ -267,10 +276,7 @@ class checkers:
                     best_action = move
             return best_action
 
-    def learn(self, current_state, action, reward, next_state):
-        str_current_state = board_to_str(current_state)
-        str_next_state = board_to_str(next_state)
-
+    def learn(self, current_state, str_current_state, action, reward, str_next_state):
         if str_current_state not in Q_table.keys():
             Q_table[str_current_state] = dict()
             for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
@@ -288,13 +294,20 @@ class checkers:
     def rl_play(self):
         if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
             return
+        str_state = board_to_str(deepcopy(self.board))
         action = self.choose_action(deepcopy(self.board))
         action_tup = ((int(action[0]), int(action[1])), (int(action[2]), int(action[3])))
+
         next_state, killed = move_in_board(deepcopy(self.board), action_tup[0], action_tup[1])
-        reward = evaluate_board(next_state)
-        self.learn(deepcopy(self.board), action, reward, next_state)
+        str_next_state = board_to_str(next_state)
+
+        reward = evaluate_reward(next_state, action_tup[0], killed)
+        self.learn(deepcopy(self.board), deepcopy(str_state), action, reward, str_next_state)
+
         self.current_player = action_tup[0]
         self.move(action_tup[0], action_tup[1])
+        self.all_moves.append((deepcopy(str_state), action))
+
         if self.zigzag and self.running:
             self.rl_play()
 
@@ -336,16 +349,30 @@ def human_vs_(mode = "Human"):
     obj = checkers()
     obj.execute(mode)
 
+
+ 
 def train_RL():
-    for ep in range(10):
-        moves = 0
-        obj = checkers()
-        while moves < 150 and obj.running:
-            obj.rl_play()
+    epsilon = 1
+    for ep in range(1000):
+        if ep % 100 == 0 and epsilon > 0:
+            print ("Episode no. : ", ep)
+            epsilon -= 0.1
+
+        game = checkers()
+        game.epsilon, moves = epsilon, 0
+        while moves < 150 and game.running:
+            game.rl_play()
             moves += 1
-            if obj.running:
-                obj.minimax_play()
+            if game.running:
+                game.minimax_play()
                 moves += 1
+
+        game_end_reward = 0
+        str_board = board_to_str(game.board)
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 10
+        else                                            : game_end_reward = -5
+        for state, action in game.all_moves:
+            Q_table[state][action] += game_end_reward
 
 
 
@@ -354,6 +381,7 @@ def train_RL():
 train_RL()
 with open("training_data.json", 'w') as f:
     json.dump(Q_table, f)
+
 
 print ("########### PRINTING DATA IN JSON FILE ###############")
 data = 0
