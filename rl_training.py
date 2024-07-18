@@ -249,7 +249,7 @@ class checkers:
 
 
     def move (self, pos1, pos2):
-        print (pos1, pos2)
+        #print (pos1, pos2)
         if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
             self.board, self.killed = move_in_board(self.board, pos1, pos2)
@@ -258,7 +258,8 @@ class checkers:
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
                 self.running = False
-                print (f"GAME WON BY : {self.current_color}")
+                if self.current_color in ('B', 'P'):
+                    print (f"GAME WON BY : {self.current_color}")
 
 
 #######################################################################################################################################
@@ -352,9 +353,9 @@ def human_vs_(mode = "Human"):
 
  
 def train_RL():
-    epsilon = 1
-    for ep in range(1000):
-        if ep % 100 == 0 and epsilon > 0:
+    epsilon = 0.3
+    for ep in range(500):
+        if ep % 250 == 0 and epsilon > 0:
             print ("Episode no. : ", ep)
             epsilon -= 0.1
 
@@ -387,7 +388,7 @@ print ("########### PRINTING DATA IN JSON FILE ###############")
 data = 0
 with open("training_data.json", 'r') as f:
     data = json.load(f)
-print (data)
+#print (data)
 
 
 
