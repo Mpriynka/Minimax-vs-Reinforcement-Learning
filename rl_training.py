@@ -2,6 +2,7 @@ import numpy as np
 import pygame
 from copy import deepcopy
 import random
+import json
 
 epsilon = 0.1
 learning_rate = 0.1
@@ -20,7 +21,8 @@ color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 pygame.init()
 
 
-
+with open("training_data.json", 'r') as f:
+    Q_table =  json.load(f)
 
 
 def board_to_str(state):
@@ -168,7 +170,7 @@ def valid_moves(board, killed, current_player):
         for col in range(8):
             if len(can_goto_list[row][col]) != 0:
                 for pos2 in can_goto_list[row][col]:
-                    valid_moves.append(((row, col), pos2))
+                    valid_moves.append(str(row) + str(col) + str(pos2[0]) + str(pos2[1]))
     return valid_moves
 
 
@@ -287,11 +289,12 @@ class checkers:
         if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
             return
         action = self.choose_action(deepcopy(self.board))
-        next_state, killed = move_in_board(deepcopy(self.board), action[0], action[1])
+        action_tup = ((int(action[0]), int(action[1])), (int(action[2]), int(action[3])))
+        next_state, killed = move_in_board(deepcopy(self.board), action_tup[0], action_tup[1])
         reward = evaluate_board(next_state)
         self.learn(deepcopy(self.board), action, reward, next_state)
-        self.current_player = action[0]
-        self.move(action[0], action[1])
+        self.current_player = action_tup[0]
+        self.move(action_tup[0], action_tup[1])
         if self.zigzag and self.running:
             self.rl_play()
 
@@ -334,7 +337,7 @@ def human_vs_(mode = "Human"):
     obj.execute(mode)
 
 def train_RL():
-    for ep in range(100):
+    for ep in range(10):
         moves = 0
         obj = checkers()
         while moves < 150 and obj.running:
@@ -349,7 +352,14 @@ def train_RL():
 
 # BOT TRAINING :
 train_RL()
-print (Q_table)
+with open("training_data.json", 'w') as f:
+    json.dump(Q_table, f)
+
+print ("########### PRINTING DATA IN JSON FILE ###############")
+data = 0
+with open("training_data.json", 'r') as f:
+    data = json.load(f)
+print (data)
 
 
 
