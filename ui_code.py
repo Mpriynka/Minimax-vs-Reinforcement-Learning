@@ -1,36 +1,31 @@
 import pygame
 import sys
 import time
-
+import math
 pygame.init()
 
 SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
-DARK_WOOD = (115, 80, 50)  
-LIGHT_WOOD = (240, 217, 181) 
+DARK_WOOD = (115, 80, 50)
+LIGHT_WOOD = (240, 217, 181)
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
-BUTTON_COLOR = (50, 205, 50)
-BUTTON_PRESSED_COLOR = (34, 139, 34)
+BUTTON_COLOR = (181, 204, 240)
+BUTTON_PRESSED_COLOR = (50, 85, 115)
 
-# Create the screen
 screen = pygame.display.set_mode((SIZE, SIZE))
 pygame.display.set_caption('Checkers Game')
 
-# Fonts
-title_font = pygame.font.SysFont(None, 72, bold = True)
+title_font = pygame.font.SysFont(None, 72, bold=True)
 button_font = pygame.font.Font(None, 36)
 
-# Load welcome image
-sprite_image = pygame.image.load('welcome.png')
-sprite_image = pygame.transform.scale(sprite_image, (SQUARE_SIZE, SQUARE_SIZE))
+# sprite_image = pygame.image.load('welcome.png')
+# sprite_image = pygame.transform.scale(sprite_image, (SQUARE_SIZE, SQUARE_SIZE))
 
-# Load welcome background image
 welcome_bg_image = pygame.image.load('bg5.png')
 welcome_bg_image = pygame.transform.scale(welcome_bg_image, (SIZE, SIZE))
 
-# Checkers board setup
 def draw_board():
     for row in range(ROW):
         for col in range(COL):
@@ -38,28 +33,24 @@ def draw_board():
             pygame.draw.rect(screen, color, (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
     pygame.draw.rect(screen, BLACK, (0, 0, SIZE, SIZE), 3)
 
-# Function to display the welcome screen
 def welcome_screen():
-    screen.blit(welcome_bg_image, (0, 0))  
+    screen.blit(welcome_bg_image, (0, 0))
     colors = [pygame.Color("red"), pygame.Color("green"), pygame.Color("blue"), pygame.Color("yellow"), pygame.Color("orange")]
     for i, color in enumerate(colors):
         pygame.draw.circle(screen, color, (SIZE // 2 + i * 20, SIZE // 1.2), 10)
-   
-    # Add sprite animation
-    for i in range(8):
-        screen.blit(sprite_image, (i * SQUARE_SIZE, SIZE // 1.5))
-        pygame.display.flip()
-        time.sleep(0.4)
-    
+
+    # for i in range(8):
+    #     screen.blit(sprite_image, (i * SQUARE_SIZE, SIZE // 1.5))
+    #     pygame.display.flip()
+    #     time.sleep(0.4)
+
     pygame.display.flip()
     time.sleep(1)
 
-# Function to display the home page with animation
 def home_page(animation_step):
     screen.fill(BLACK)
     draw_board()
 
-    # Draw animated checkers piece
     start_row = 0
     start_col = 0
     piece_x = (start_col + (animation_step % ROW)) * SQUARE_SIZE + SQUARE_SIZE // 2
@@ -67,28 +58,28 @@ def home_page(animation_step):
     pygame.draw.circle(screen, WHITE, (piece_x, piece_y), SQUARE_SIZE // 3)
 
     title_text = title_font.render('Welcome to Checkers Game', True, BLACK)
-    screen.blit(title_text, (SIZE // 2 - title_text.get_width() // 2, SIZE // 6))
+    screen.blit(title_text, (SIZE // 2 - title_text.get_width() // 2, SIZE // 3.5))
 
     rules_button = pygame.Rect(SIZE // 4, SIZE // 2, SIZE // 2, 50)
     play_button = pygame.Rect(SIZE // 4, SIZE // 2 + 100, SIZE // 2, 50)
 
-    draw_3d_button(rules_button, "Click to see rules", False)
-    draw_3d_button(play_button, "Play now", False)
+    draw_animated_button(rules_button, "Click to see rules", animation_step)
+    draw_animated_button(play_button, "Play now", animation_step)
 
     pygame.display.flip()
 
     return rules_button, play_button
 
-# Function to draw 3D effect buttons
-def draw_3d_button(rect, text, pressed):
-    color = BUTTON_COLOR if not pressed else BUTTON_PRESSED_COLOR
-    pygame.draw.rect(screen, color, rect)
-    pygame.draw.rect(screen, WHITE, rect, 3)
-    button_text = button_font.render(text, True, BLACK if not pressed else WHITE)
-    screen.blit(button_text, (rect.x + (rect.width - button_text.get_width()) // 2,
-                             rect.y + (rect.height - button_text.get_height()) // 2))
+def draw_animated_button(rect, text, animation_step):
+    pulsate_scale = 5
+    pulsate_speed = 0.1
+    pulsate_offset = int(pulsate_scale * (1 + math.sin(animation_step * pulsate_speed)))
+    color = BUTTON_COLOR if not rect.collidepoint(pygame.mouse.get_pos()) else BUTTON_PRESSED_COLOR
+    pygame.draw.rect(screen, color, (rect.x - pulsate_offset, rect.y - pulsate_offset, rect.width + 2 * pulsate_offset, rect.height + 2 * pulsate_offset), border_radius=20)
+    
+    button_text = button_font.render(text, True, BLACK if color == BUTTON_COLOR else WHITE)
+    screen.blit(button_text, (rect.x + (rect.width - button_text.get_width()) // 2, rect.y + (rect.height - button_text.get_height()) // 2))
 
-# Function to display the game mode selection page
 def game_mode_selection():
     screen.fill(BLACK)
 
@@ -100,16 +91,15 @@ def game_mode_selection():
     rl_button = pygame.Rect(SIZE // 4, SIZE // 2 + 200, SIZE // 2, 50)
     back_button = pygame.Rect(SIZE // 4, SIZE // 2 + 300, SIZE // 2, 50)
 
-    draw_3d_button(player_button, "2 Player Game", False)
-    draw_3d_button(minimax_button, "vs Minimax Bot", False)
-    draw_3d_button(rl_button, "vs RL Bot", False)
-    draw_3d_button(back_button, "Back to Home", False)
+    draw_animated_button(player_button, "2 Player Game", False)
+    draw_animated_button(minimax_button, "vs Minimax Bot", False)
+    draw_animated_button(rl_button, "vs RL Bot", False)
+    draw_animated_button(back_button, "Back to Home", False)
 
     pygame.display.flip()
 
     return player_button, minimax_button, rl_button, back_button
 
-# Function to display the rules page
 def rules_page():
     screen.fill(BLACK)
     rules_text = [
@@ -126,13 +116,12 @@ def rules_page():
         screen.blit(text, (SIZE // 10, SIZE // 10 + i * 40))
 
     back_button = pygame.Rect(SIZE // 4, SIZE // 2 + 200, SIZE // 2, 50)
-    draw_3d_button(back_button, "Back to Home", False)
+    draw_animated_button(back_button, "Back to Home", False)
 
     pygame.display.flip()
 
     return back_button
 
-# Function to start the game (placeholder)
 def start_game():
     screen.fill(BLACK)
     player_button, minimax_button, rl_button, back_button = game_mode_selection()
@@ -145,34 +134,33 @@ def start_game():
                 sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if player_button.collidepoint(event.pos):
-                    draw_3d_button(player_button, "2 Player Game", True)
+                    draw_animated_button(player_button, "2 Player Game", True)
                     pygame.display.flip()
                     time.sleep(0.1)
-                    draw_3d_button(player_button, "2 Player Game", False)
+                    draw_animated_button(player_button, "2 Player Game", False)
                     print("Starting 2 Player Game...")
-                    return 
+                    return
                 elif minimax_button.collidepoint(event.pos):
-                    draw_3d_button(minimax_button, "vs Minimax Bot", True)
+                    draw_animated_button(minimax_button, "Human vs Minimax Bot", True)
                     pygame.display.flip()
                     time.sleep(0.1)
-                    draw_3d_button(minimax_button, "vs Minimax Bot", False)
-                    print("Starting vs Minimax Bot...")
-                    return 
+                    draw_animated_button(minimax_button, "Human vs Minimax Bot", False)
+                    print("Starting Human vs Minimax Bot...")
+                    return
                 elif rl_button.collidepoint(event.pos):
-                    draw_3d_button(rl_button, "vs RL Bot", True)
+                    draw_animated_button(rl_button, "Human vs RL Bot", True)
                     pygame.display.flip()
                     time.sleep(0.1)
-                    draw_3d_button(rl_button, "vs RL Bot", False)
-                    print("Starting vs RL Bot...")
-                    return 
+                    draw_animated_button(rl_button, "Human vs RL Bot", False)
+                    print("Starting Human vs RL Bot...")
+                    return
                 elif back_button.collidepoint(event.pos):
-                    draw_3d_button(back_button, "Back to Home", True)
+                    draw_animated_button(back_button, "Back to Home", True)
                     pygame.display.flip()
                     time.sleep(0.1)
-                    draw_3d_button(back_button, "Back to Home", False)
+                    draw_animated_button(back_button, "Back to Home", False)
                     return
 
-# Main loop
 def play():
     running = True
     in_home_page = False
@@ -191,26 +179,26 @@ def play():
                 if in_home_page:
                     rules_button, play_button = home_page(animation_step)
                     if rules_button.collidepoint(event.pos):
-                        draw_3d_button(rules_button, "Click to see rules", True)
+                        draw_animated_button(rules_button, "Click to see rules", True)
                         pygame.display.flip()
                         time.sleep(0.1)
-                        draw_3d_button(rules_button, "Click to see rules", False)
+                        draw_animated_button(rules_button, "Click to see rules", False)
                         in_home_page = False
                         in_rules_page = True
                     elif play_button.collidepoint(event.pos):
-                        draw_3d_button(play_button, "Play now", True)
+                        draw_animated_button(play_button, "Play now", True)
                         pygame.display.flip()
                         time.sleep(0.1)
-                        draw_3d_button(play_button, "Play now", False)
+                        draw_animated_button(play_button, "Play now", False)
                         in_home_page = False
                         in_game_mode = True
                 elif in_rules_page:
                     back_button = rules_page()
                     if back_button.collidepoint(event.pos):
-                        draw_3d_button(back_button, "Back to Home", True)
+                        draw_animated_button(back_button, "Back to Home", True)
                         pygame.display.flip()
                         time.sleep(0.1)
-                        draw_3d_button(back_button, "Back to Home", False)
+                        draw_animated_button(back_button, "Back to Home", False)
                         in_home_page = True
                         in_rules_page = False
                 elif in_game_mode:
@@ -221,13 +209,12 @@ def play():
         if in_home_page:
             home_page(animation_step)
             animation_step += 1 
-            time.sleep(1)  # Slow down the animation 
+            time.sleep(1)
 
         elif in_rules_page:
             rules_page()
 
     pygame.quit()
     sys.exit()
-
 
 play()
