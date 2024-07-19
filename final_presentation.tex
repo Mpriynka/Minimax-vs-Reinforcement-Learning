@@ -1,0 +1,86 @@
+\documentclass[9pt]{beamer}
+% Created By Gouthaman KG
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+% Use roboto Font (recommended)
+\usepackage[sfdefault]{roboto}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+% Define where theme files are located. ('/styles')
+\usepackage{styles/fluxmacros}
+\usefolder{styles}
+% Use Flux theme v0.1 beta
+% Available style: asphalt, blue, red, green, gray 
+\usetheme[style=asphalt]{flux}
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+% Extra packages for the demo:
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{ragged2e}
+\usepackage{schemabloc}
+\usepackage{hyperref}
+\usebackgroundtemplate{
+\includegraphics[width=\paperwidth,height=\paperheight]{assets/background.jpg}}%change this to your preferred background for the presentation.
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+% Informations
+\title{AlgoRific}
+\subtitle{Checkers game implementation}
+\author{Priyanka, Richa, Aakanksha, Dhanshri}
+\date{\today}
+
+\institute{}
+\titlegraphic{assets/gkg.png} %change this to your preferred logo or image(the image is located on the top right corner).
+%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+\begin{document}
+
+% Generate title page
+\titlepage
+
+\begin{frame}
+ \frametitle{TABLE OF CONTENTS}
+ \tableofcontents
+\end{frame}
+
+\section{Brief Description}
+\begin{frame}{Brief Description}
+Learn, compare and analyze Reinforcement learning and Minimax algorithm
+\end{frame}
+
+\section{Targets achieved till now}
+\begin{frame}{Targets achieved till now}
+\begin{enumerate}
+\item Human vs Human checkers game
+\item Human vs Minimax bot
+\item Human vs RL bot
+\item RL bot is ready to train
+\end{enumerate}
+\end{frame}
+
+\section{Progress since last report}
+\begin{frame}{Progress since last report}
+\begin{enumerate}
+\item Figured out the code format for RL using Q learning
+\item Built a functional RL Bot
+\item Working on UI of checkers game using pygame
+\end{enumerate}
+\end{frame}
+
+\section{Goals to be achieved by Friday}
+\begin{frame}{Goals to be achieved by Friday}
+\begin{enumerate}
+\item Train the RL Bot for more episodes
+\item Shift the Q table from a dictionary to a JSON file
+\item Work on UI to make it more presentable
+\item Build a basic structure of the final Analysis presentation
+\end{enumerate}
+\end{frame}
+
+\end{document}
+
