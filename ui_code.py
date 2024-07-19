@@ -1,106 +1,105 @@
-import numpy as np
 import pygame
 import sys
-import random
+import time
+import math
+pygame.init()
 
 SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
-SPACE = 20
-LIGHT_BROWN = (205, 133, 63)
-DARK_BROWN = (139, 69, 19)
-RED = (255, 0, 0)
+DARK_WOOD = (115, 80, 50)
+LIGHT_WOOD = (240, 217, 181)
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
+BUTTON_COLOR = (181, 204, 240)
+BUTTON_PRESSED_COLOR = (50, 85, 115)
 
-pygame.init()
-
-# Fonts
-title_font = pygame.font.Font(None, 72)
-button_font = pygame.font.Font(None, 36)
-
-# Create the screen
 screen = pygame.display.set_mode((SIZE, SIZE))
 pygame.display.set_caption('Checkers Game')
 
-# Checkers board setup
+title_font = pygame.font.SysFont(None, 72, bold=True)
+button_font = pygame.font.Font(None, 36)
+
+# sprite_image = pygame.image.load('welcome.png')
+# sprite_image = pygame.transform.scale(sprite_image, (SQUARE_SIZE, SQUARE_SIZE))
+
+welcome_bg_image = pygame.image.load('bg5.png')
+welcome_bg_image = pygame.transform.scale(welcome_bg_image, (SIZE, SIZE))
+
 def draw_board():
     for row in range(ROW):
         for col in range(COL):
-            color = LIGHT_BROWN if (row + col) % 2 == 0 else DARK_BROWN
+            color = LIGHT_WOOD if (row + col) % 2 == 0 else DARK_WOOD
             pygame.draw.rect(screen, color, (col * SQUARE_SIZE, row * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+    pygame.draw.rect(screen, BLACK, (0, 0, SIZE, SIZE), 3)
 
-# Function to display the home page with animation
+def welcome_screen():
+    screen.blit(welcome_bg_image, (0, 0))
+    colors = [pygame.Color("red"), pygame.Color("green"), pygame.Color("blue"), pygame.Color("yellow"), pygame.Color("orange")]
+    for i, color in enumerate(colors):
+        pygame.draw.circle(screen, color, (SIZE // 2 + i * 20, SIZE // 1.2), 10)
+
+    # for i in range(8):
+    #     screen.blit(sprite_image, (i * SQUARE_SIZE, SIZE // 1.5))
+    #     pygame.display.flip()
+    #     time.sleep(0.4)
+
+    pygame.display.flip()
+    time.sleep(1)
+
 def home_page(animation_step):
     screen.fill(BLACK)
     draw_board()
 
-    # Draw animated checkers pieces
-    row = 3  # Row for the moving piece
-    start_col = 1
-    end_col = 6
-    piece_x = start_col * SQUARE_SIZE + (animation_step % ((end_col - start_col + 1) * SQUARE_SIZE))
-    piece_y = row * SQUARE_SIZE + SQUARE_SIZE // 2
-    pygame.draw.circle(screen, RED, (piece_x, piece_y), SQUARE_SIZE // 3)
-
-    row = 4  # Row for the static piece
-    col = 4
-    piece_x = col * SQUARE_SIZE + SQUARE_SIZE // 2
-    piece_y = row * SQUARE_SIZE + SQUARE_SIZE // 2
+    start_row = 0
+    start_col = 0
+    piece_x = (start_col + (animation_step % ROW)) * SQUARE_SIZE + SQUARE_SIZE // 2
+    piece_y = (start_row + (animation_step % COL)) * SQUARE_SIZE + SQUARE_SIZE // 2
     pygame.draw.circle(screen, WHITE, (piece_x, piece_y), SQUARE_SIZE // 3)
 
-    title_text = title_font.render('Welcome to Checkers Game', True, WHITE)
-    screen.blit(title_text, (SIZE // 2 - title_text.get_width() // 2, SIZE // 4))
+    title_text = title_font.render('Welcome to Checkers Game', True, BLACK)
+    screen.blit(title_text, (SIZE // 2 - title_text.get_width() // 2, SIZE // 3.5))
 
     rules_button = pygame.Rect(SIZE // 4, SIZE // 2, SIZE // 2, 50)
     play_button = pygame.Rect(SIZE // 4, SIZE // 2 + 100, SIZE // 2, 50)
 
-    pygame.draw.rect(screen, LIGHT_BROWN, rules_button)
-    pygame.draw.rect(screen, LIGHT_BROWN, play_button)
-
-    rules_text = button_font.render('Click to see rules', True, BLACK)
-    play_text = button_font.render('Play now', True, BLACK)
-
-    screen.blit(rules_text, (rules_button.x + (rules_button.width - rules_text.get_width()) // 2,
-                             rules_button.y + (rules_button.height - rules_text.get_height()) // 2))
-    screen.blit(play_text, (play_button.x + (play_button.width - play_text.get_width()) // 2,
-                            play_button.y + (play_button.height - play_text.get_height()) // 2))
+    draw_animated_button(rules_button, "Click to see rules", animation_step)
+    draw_animated_button(play_button, "Play now", animation_step)
 
     pygame.display.flip()
 
     return rules_button, play_button
 
-# Function to display the game mode selection page
+def draw_animated_button(rect, text, animation_step):
+    pulsate_scale = 5
+    pulsate_speed = 0.1
+    pulsate_offset = int(pulsate_scale * (1 + math.sin(animation_step * pulsate_speed)))
+    color = BUTTON_COLOR if not rect.collidepoint(pygame.mouse.get_pos()) else BUTTON_PRESSED_COLOR
+    pygame.draw.rect(screen, color, (rect.x - pulsate_offset, rect.y - pulsate_offset, rect.width + 2 * pulsate_offset, rect.height + 2 * pulsate_offset), border_radius=20)
+    
+    button_text = button_font.render(text, True, BLACK if color == BUTTON_COLOR else WHITE)
+    screen.blit(button_text, (rect.x + (rect.width - button_text.get_width()) // 2, rect.y + (rect.height - button_text.get_height()) // 2))
+
 def game_mode_selection():
     screen.fill(BLACK)
 
-    title_text = title_font.render('Select Game Mode', True, LIGHT_BROWN)
+    title_text = title_font.render('Select Game Mode', True, LIGHT_WOOD)
     screen.blit(title_text, (SIZE // 2 - title_text.get_width() // 2, SIZE // 4))
 
     player_button = pygame.Rect(SIZE // 4, SIZE // 2, SIZE // 2, 50)
     minimax_button = pygame.Rect(SIZE // 4, SIZE // 2 + 100, SIZE // 2, 50)
     rl_button = pygame.Rect(SIZE // 4, SIZE // 2 + 200, SIZE // 2, 50)
+    back_button = pygame.Rect(SIZE // 4, SIZE // 2 + 300, SIZE // 2, 50)
 
-    pygame.draw.rect(screen, LIGHT_BROWN, player_button)
-    pygame.draw.rect(screen, LIGHT_BROWN, minimax_button)
-    pygame.draw.rect(screen, LIGHT_BROWN, rl_button)
-
-    player_text = button_font.render('2 Player Game', True, BLACK)
-    minimax_text = button_font.render('vs Minimax Bot', True, BLACK)
-    rl_text = button_font.render('vs RL Bot', True, BLACK)
-
-    screen.blit(player_text, (player_button.x + (player_button.width - player_text.get_width()) // 2,
-                              player_button.y + (player_button.height - player_text.get_height()) // 2))
-    screen.blit(minimax_text, (minimax_button.x + (minimax_button.width - minimax_text.get_width()) // 2,
-                               minimax_button.y + (minimax_button.height - minimax_text.get_height()) // 2))
-    screen.blit(rl_text, (rl_button.x + (rl_button.width - rl_text.get_width()) // 2,
-                          rl_button.y + (rl_button.height - rl_text.get_height()) // 2))
+    draw_animated_button(player_button, "2 Player Game", True)
+    draw_animated_button(minimax_button, "vs Minimax Bot", True)
+    draw_animated_button(rl_button, "vs RL Bot", True)
+    draw_animated_button(back_button, "Back to Home", True)
 
     pygame.display.flip()
 
-    return player_button, minimax_button, rl_button
+    return player_button, minimax_button, rl_button, back_button
 
-# Function to display the rules page
 def rules_page():
     screen.fill(BLACK)
     rules_text = [
@@ -113,31 +112,21 @@ def rules_page():
     ]
 
     for i, line in enumerate(rules_text):
-        text = button_font.render(line, True, LIGHT_BROWN)
+        text = button_font.render(line, True, LIGHT_WOOD)
         screen.blit(text, (SIZE // 10, SIZE // 10 + i * 40))
 
     back_button = pygame.Rect(SIZE // 4, SIZE // 2 + 200, SIZE // 2, 50)
-    pygame.draw.rect(screen, LIGHT_BROWN, back_button)
-
-    back_text = button_font.render('Back to Home', True, BLACK)
-    screen.blit(back_text, (back_button.x + (back_button.width - back_text.get_width()) // 2,
-                            back_button.y + (back_button.height - back_text.get_height()) // 2))
+    draw_animated_button(back_button, "Back to Home", False)
 
     pygame.display.flip()
 
     return back_button
 
-# Function to start the game (2-player version)
-def start_game():
-    game = checkers()
-    game.execute()
-
-# Checkers class for the 2-player game
-
-# Final version of basic game code: King function implemented
 
 import numpy as np
 import pygame
+from copy import deepcopy
+
 SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
@@ -149,6 +138,156 @@ opp = {'W': ['B', 'P'], 'B': ['W', 'Y'], 'Y': ['B', 'P'], 'P': ['W', 'Y']}
 color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 pygame.init()
 
+
+##############################################################################################################################
+
+def evaluate_board (board) -> int:
+    score = 0
+    change_in_score = {'W': 100, 'B': -100, 'Y': 200, 'P': -200, '': 0}
+    for row in range(8):
+        for col in range(8):
+            piece = board[row][col]
+            score += change_in_score[piece]
+            if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
+                if (piece == 'W' or piece == 'Y'):
+                    score += 50
+                elif piece == 'B' or piece == 'P':
+                    score -= 50
+    return score
+
+def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
+    possible_pos1, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
+    
+    if depth == 0 or game_over:
+        return evaluate_board(board), (prev_player, current_player)
+        
+
+    if maximizing_player:
+        max_eval = -100000
+        best_move = ((0,0), (0,0))
+        for row in range(8):
+            for col in range(8):
+                possible_pos2 = possible_pos1[row][col]
+                if len(possible_pos2) != 0:
+                    pos1 = (row, col)
+                    for pos2 in possible_pos2:
+                        temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
+                        evalu,_ = minimax(temp_board, killed, pos1,  pos2, depth - 1, False)
+                        max_eval = max(max_eval, evalu)
+                        if max_eval == evalu:
+                            best_move = (pos1, pos2)
+        return max_eval, best_move
+    else:
+        min_eval = 100000
+        best_move = ((0,0), (0,0))
+        for row in range(8):
+            for col in range(8):
+                possible_pos2 = possible_pos1[row][col]
+
+                if len(possible_pos2) != 0:
+                    pos1 = (row, col)
+                    for pos2 in possible_pos2:
+                        temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
+                        evalu,_ = minimax(temp_board, killed,pos1,  pos2, depth - 1, True)
+                        min_eval = min(min_eval, evalu)
+                        if min_eval == evalu:
+                            best_move = (pos1, pos2)
+        return min_eval, best_move
+
+################################################################################################################################
+
+def update_possible_moves (board, killed, current_player):
+    current_color, mandatory = board[current_player[0]][current_player[1]], set()
+    def can_go_to(row, col):
+        can_goto = []
+        piece_color = board[row][col]
+        if piece_color != 'W':
+            if col < 7 and row < 7 and board[row + 1][col + 1] == '':
+                can_goto.append((row + 1, col + 1))
+            elif col < 6 and row < 6 and (board[row + 1][col + 1] in opp[board[row][col]]) and board[row + 2][col + 2] == '':
+                can_goto.append((row + 2, col + 2))
+                mandatory.add((row,col))
+            if col > 0 and row < 7 and board[row + 1][col - 1] == '':
+               can_goto.append((row + 1, col - 1))
+            elif col > 1 and row < 6 and (board[row + 1][col - 1] in opp[board[row][col]]) and board[row + 2][col - 2] == '':
+                can_goto.append((row + 2, col - 2))
+                mandatory.add((row,col))
+
+        if piece_color != 'B':
+            if col < 7 and row > 0 and board[row - 1][col + 1] == '':
+                can_goto.append((row - 1, col + 1))
+            elif col < 6 and row > 1 and (board[row - 1][col + 1] in opp[board[row][col]]) and board[row - 2][col + 2] == '':
+                can_goto.append((row - 2, col + 2))
+                mandatory.add((row,col))
+            if col > 0 and row > 0 and board[row - 1][col - 1] == '':
+                can_goto.append((row - 1, col - 1))
+            elif col > 1 and row > 1 and (board[row - 1][col - 1] in opp[board[row][col]]) and board[row - 2][col - 2] == '':
+                can_goto.append((row - 2, col - 2))
+                mandatory.add((row,col))
+        return can_goto
+
+    can_goto_list, zigzag, game_over = [], False, False
+    # if zigzag possible, current players can goto positions
+    if killed:
+        current_cangoto = can_go_to(current_player[0], current_player[1])
+        if len(mandatory) != 0:
+            zigzag = True
+            for row in range(8):
+                can_goto_list.append([])
+                for col in range(8):
+                    can_goto_list[row].append([])
+                    if row == current_player[0] and col == current_player[1]:
+                        can_goto_list[row][col] = (current_cangoto)
+    # if zigzag not possible, next colors can goto positions
+    if (not killed) or len(mandatory) == 0:
+        for row in range(0, 8):
+            can_goto_list.append([])
+            for col in range(0, 8):
+                can_goto_list[row].append([])
+                if board[row][col] in opp[current_color]:
+                    can_goto_list[row][col] = can_go_to(row, col)
+        if len(mandatory) != 0:
+            killed = False
+            for row in range(0, 8):
+                for col in range(0, 8):
+                    if (row, col) not in mandatory:
+                        can_goto_list[row][col] = []
+                    else:
+                        pos1, remove = (row, col), set()
+                        for pos2 in can_goto_list[row][col]:
+                            if abs(pos1[0] - pos2[0]) != 2 or abs(pos1[1] - pos2[1]) != 2:
+                                remove.add(pos2)
+                        for pos2 in remove:
+                            (can_goto_list[row][col]).remove(pos2)
+    cannot_go_anywhere = len([True for ele in can_goto_list if ele == [[],[],[],[],[],[],[],[]]]) == 8
+    if ('W' not in board and 'Y' not in board) or ('B' not in board and 'P' not in board) or cannot_go_anywhere:
+        game_over = True
+
+    return can_goto_list, zigzag, killed, game_over
+
+########################################################################################################################################
+
+def move_in_board (board, pos1, pos2):
+    current_color = board[pos1[0]][pos1[1]]
+    killed = False
+    def swap(pos1, pos2):
+        if pos2[0] in (0, 7) and current_color == 'W':
+            board[pos1[0], pos1[1]] = 'Y'
+        elif pos2[0] in (0, 7) and current_color == 'B':
+            board[pos1[0], pos1[1]] = 'P'
+        board[pos2[0]][pos2[1]], board[pos1[0]][pos1[1]] = board[pos1[0]][pos1[1]], ''
+    if abs(pos1[0] - pos2[0]) == 1 and abs(pos1[1] - pos2[1]) == 1:
+        killed = False
+        swap(pos1, pos2)
+    elif abs(pos1[0] - pos2[0]) == 2 and abs(pos1[1] - pos2[1]) == 2:
+        killed = True
+        swap(pos1, pos2)
+        board[(pos1[0] + pos2[0]) // 2][(pos1[1] + pos2[1]) // 2] = ''
+    return board, killed
+
+########################################################################################################################################
+########################################################################################################################################
+
 class checkers:
     def __init__(self):
         self.running = True
@@ -159,6 +298,7 @@ class checkers:
         self.current_player = (-1, -1)
         self.current_color = 'W'
         self.killed = False
+        self.zigzag = False
         for row in range(0, 8):
             for col in range(0, 8):
                 if (row + col) % 2 == 1:
@@ -169,154 +309,81 @@ class checkers:
                         pygame.draw.circle(self.screen, "white",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                     elif self.board[row][col] == 'B':
                         pygame.draw.circle(self.screen, "red",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-        self.can_goto = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)], [], [(3, 1), (3, 3)], [], [(3, 3), (3, 5)], [], [(3, 5), (3, 7)], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [(4, 0), (4, 2)], [], [(4, 2), (4, 4)], [], [(4, 4), (4, 6)], [], [(4, 6)]] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
+        self.can_goto = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)], [], [(3, 1), (3, 3)], [], [(3, 3), (3, 5)], [], [(3, 5), (3, 7)], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 
-#########################################################################################################################################
     def paint_green(self, pos):
         pygame.draw.rect(self.screen, "green", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
 ##########################################################################################################################################
 
-    def update_cangoto(self):
-        def can_go_to(row, col):
-            can_goto = []
-            piece_color = self.board[row][col]
-            if piece_color != 'W':
-                if col < 7 and row < 7 and self.board[row + 1][col + 1] == '':
-                    can_goto.append((row + 1, col + 1))
-
-                elif col < 6 and row < 6 and (self.board[row + 1][col + 1] in opp[self.board[row][col]]) and self.board[row + 2][col + 2] == '':
-                    can_goto.append((row + 2, col + 2))
-                    self.mandatory.add((row,col))
-
-                if col > 0 and row < 7 and self.board[row + 1][col - 1] == '':
-                   can_goto.append((row + 1, col - 1))
-
-                elif col > 1 and row < 6 and (self.board[row + 1][col - 1] in opp[self.board[row][col]]) and self.board[row + 2][col - 2] == '':
-                   can_goto.append((row + 2, col - 2))
-                   self.mandatory.add((row,col))
-
-            if piece_color != 'B':
-                if col < 7 and row > 0 and self.board[row - 1][col + 1] == '':
-                    can_goto.append((row - 1, col + 1))
-
-                elif col < 6 and row > 1 and (self.board[row - 1][col + 1] in opp[self.board[row][col]]) and self.board[row - 2][col + 2] == '':
-                    can_goto.append((row - 2, col + 2))
-                    self.mandatory.add((row,col))
-
-                if col > 0 and row > 0 and self.board[row - 1][col - 1] == '':
-                    can_goto.append((row - 1, col - 1))
-
-                elif col > 1 and row > 1 and (self.board[row - 1][col - 1] in opp[self.board[row][col]]) and self.board[row - 2][col - 2] == '':
-                    can_goto.append((row - 2, col - 2))
-                    self.mandatory.add((row,col))
-
-            return can_goto
-
-
-        self.mandatory = set()
-        can_goto_list = []
-
-        if self.killed:
-            current_cangoto = can_go_to(self.current_player[0], self.current_player[1])
-            if len(self.mandatory) != 0:
-                for row in range(8):
-                    can_goto_list.append([])
-                    for col in range(8):
-                        can_goto_list[row].append([])
-                        if row == self.current_player[0] and col == self.current_player[1]:
-                            can_goto_list[row][col] = (current_cangoto)
-        if (not self.killed) or (not len(self.mandatory)):
-            for row in range(0, 8):
-                can_goto_list.append([])
-                for col in range(0, 8):
-                    can_goto_list[row].append([])
-                    if self.board[row][col] in opp[self.current_color]:
-                        can_goto_list[row][col] = can_go_to(row, col)
-
-
-        return can_goto_list
-
-
-########################################################################################################################################
-
-    def move(self, pos1, pos2):
-
+    def move (self, pos1, pos2):
         if len(self.mandatory) != 0 and (pos1 not in self.mandatory or (abs(pos1[0] - pos2[0]) != 2 and abs(pos1[1] - pos2[1]) != 2)):
             return
-        print (pos1, pos2)
 
+        print (pos1, pos2)
         if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
-
-            def swap(pos1, pos2):
-                if pos2[0] in (0, 7) and self.board[pos1[0]][pos1[1]] == 'W':
-                    self.board[pos1[0], pos1[1]] = 'Y'
-                elif pos2[0] in (0, 7) and self.board[pos1[0]][pos1[1]] == 'B':
-                    self.board[pos1[0], pos1[1]] = 'P'
-
-                self.board[pos2[0]][pos2[1]], self.board[pos1[0]][pos1[1]] = self.board[pos1[0]][pos1[1]], ''
-                self.current_player = pos2
-                self.paint_green(pos1)
-                pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]], ((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-
-
-            if abs(pos1[0] - pos2[0]) == 1 and abs(pos1[1] - pos2[1]) == 1:
-                self.killed = False
-                swap(pos1, pos2)
-
-            elif abs(pos1[0] - pos2[0]) == 2 and abs(pos1[1] - pos2[1]) == 2:
-                 self.killed = True
-                 swap(pos1, pos2)
+            self.board, self.killed = move_in_board(self.board, pos1, pos2)
+            
+            self.paint_green(pos1)
+            pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]], ((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+            self.current_player = pos2
+            if self.killed:
                  self.paint_green( ((pos1[0] + pos2[0]) // 2, (pos1[1] + pos2[1]) // 2) )
-                 self.board[(pos1[0] + pos2[0]) // 2][(pos1[1] + pos2[1]) // 2] = ''
-
-            self.can_goto = self.update_cangoto()
-            if self.game_end():
+            
+            self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
+            if game_over:
                 self.running = False
-
-########################################################################################################################################
-
-    def game_end(self):
-        if ('W' not in self.board and 'Y' not in self.board) or ('B' not in self.board and 'P' not in self.board) or len(self.can_goto) == 0:
-            self.running = False
-            print (f"GAME WON BY : {self.current_color}")
-
+                print (f"GAME WON BY : {self.current_color}")
 
 #######################################################################################################################################
 
+    def minimax_play(self):
+        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, 2, True)
+        self.move(best_move[0], best_move[1])
+        while self.zigzag:
+            evalu, best_move = minimax(self.board, self.killed, (0,0), self.current_player, 2, True)
+            self.move(best_move[0], best_move[1])
 
-    def execute(self):
+
+    def execute (self, mode):
         selected_piece = None
         while self.running:
             for event in pygame.event.get():
-
                 if event.type == pygame.QUIT:
                     self.running = False
-
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
-
                     if selected_piece is None and self.board[row][col] != '':
                         selected_piece = (row, col)
-
                     else:
+                        # Human turn
                         self.current_player = selected_piece
                         self.move(selected_piece, (row, col))
+                        # Bot turn
+                        if selected_piece != None and not self.zigzag and self.running:
+                            
+                            if mode == "Minimax Bot" : self.minimax_play()
+
                         selected_piece = None
                 pygame.display.flip()
                 self.clock.tick(60)
 
-###################################################################################################################################
+
+def start(mode : str) :
+    obj = checkers()
+    obj.execute(mode)
 
 
-# Main loop
-def main():
-    home_page_open = True
-    rules_open = False
-    game_mode_open = False
+def play():
+    in_home_page = False
+    in_rules_page = False
+    in_game_mode = False
     animation_step = 0
+
+    welcome_screen()
+    in_home_page = True
 
     while True:
         for event in pygame.event.get():
@@ -324,44 +391,74 @@ def main():
                 pygame.quit()
                 sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                mouse_pos = event.pos
-                if home_page_open:
-                    if rules_button.collidepoint(mouse_pos):
-                        home_page_open = False
-                        rules_open = True
-                    elif play_button.collidepoint(mouse_pos):
-                        home_page_open = False
-                        game_mode_open = True
-                elif rules_open:
-                    if back_button.collidepoint(mouse_pos):
-                        rules_open = False
-                        home_page_open = True
-                elif game_mode_open:
-                    if player_button.collidepoint(mouse_pos):
-                        start_game()
-                        game_mode_open = False
-                        home_page_open = True
-                    elif minimax_button.collidepoint(mouse_pos):
-                        # Placeholder for minimax bot game mode
-                        pass
-                    elif rl_button.collidepoint(mouse_pos):
-                        # Placeholder for reinforcement learning bot game mode
-                        pass
+                if in_home_page:
+                    rules_button, play_button = home_page(animation_step)
+                    if rules_button.collidepoint(event.pos):
+                        draw_animated_button(rules_button, "Click to see rules", True)
+                        pygame.display.flip()
+                        time.sleep(0.1)
+                        draw_animated_button(rules_button, "Click to see rules", False)
+                        in_home_page = False
+                        in_rules_page = True
+                    elif play_button.collidepoint(event.pos):
+                        draw_animated_button(play_button, "Play now", True)
+                        pygame.display.flip()
+                        time.sleep(0.1)
+                        draw_animated_button(play_button, "Play now", False)
+                        in_home_page = False
+                        in_game_mode = True
+                elif in_rules_page:
+                    back_button = rules_page()
+                    if back_button.collidepoint(event.pos):
+                        draw_animated_button(back_button, "Back to Home", True)
+                        pygame.display.flip()
+                        time.sleep(0.1)
+                        draw_animated_button(back_button, "Back to Home", False)
+                        in_home_page = True
+                        in_rules_page = False
+                elif in_game_mode:
+                    if player_button.collidepoint(event.pos):
+                        draw_animated_button(rules_button, "2 Player Game", True)
+                        pygame.display.flip()
+                        time.sleep(0.1)
+                        draw_animated_button(rules_button, "2 Player Game", False)
+                        mode = "Human"
+                    elif minimax_button.collidepoint(event.pos):
+                        draw_animated_button(rules_button, "2 Player Game", True)
+                        pygame.display.flip()
+                        time.sleep(0.1)
+                        draw_animated_button(rules_button, "2 Player Game", False)
+                        mode = "Minimax Bot"
+                    elif rl_button.collidepoint(event.pos):
+                        draw_animated_button(rules_button, "2 Player Game", True)
+                        pygame.display.flip()
+                        time.sleep(0.1)
+                        draw_animated_button(rules_button, "2 Player Game", False)
+                        print("RL")
+                    
+                    elif back_button.collidepoint(event.pos):
+                        draw_animated_button(rules_button, "2 Player Game", True)
+                        pygame.display.flip()
+                        time.sleep(0.1)
+                        draw_animated_button(rules_button, "2 Player Game", False)
+                        print("BL")
+                    start(mode)
+                    in_game_mode = False
+                    in_home_page = True
 
-        if home_page_open:
-            rules_button, play_button = home_page(animation_step)
-            animation_step += 20  # Adjust the speed of the animation by changing the increment value
-        elif rules_open:
-            back_button = rules_page()
-        elif game_mode_open:
-            player_button, minimax_button, rl_button = game_mode_selection()
+        if in_home_page:
+            home_page(animation_step)
+            animation_step += 1 
+            time.sleep(1)
 
-# draw_animated_button(player_button, "2 Player Game", True)
-#     draw_animated_button(minimax_button, "vs Minimax Bot", True)
-#     draw_animated_button(rl_button, "vs RL Bot", True)
-#     draw_animated_button(back_button, "Back to Home", True)
+        elif in_rules_page:
+            rules_page()
+        
+        elif in_game_mode:
+            player_button, minimax_button, rl_button, back_button = game_mode_selection()
 
-        pygame.display.update()
+        pygame.display.update()    
 
-if __name__ == '__main__':
-    main()
+
+play()
+
