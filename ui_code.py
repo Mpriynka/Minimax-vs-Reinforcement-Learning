@@ -3,6 +3,12 @@ import sys
 import time
 import math
 pygame.init()
+import random
+import json
+
+learning_rate = 0.4
+discount_rate = 0.9
+Q_table = dict()
 
 SIZE = 800
 ROW, COL = 8, 8
@@ -45,7 +51,7 @@ def welcome_screen():
     #     time.sleep(0.4)
 
     pygame.display.flip()
-    time.sleep(1)
+    time.sleep(3)
 
 def home_page(animation_step):
     screen.fill(BLACK)
@@ -57,7 +63,7 @@ def home_page(animation_step):
     piece_y = (start_row + (animation_step % COL)) * SQUARE_SIZE + SQUARE_SIZE // 2
     pygame.draw.circle(screen, WHITE, (piece_x, piece_y), SQUARE_SIZE // 3)
 
-    title_text = title_font.render('Welcome to Checkers Game', True, BLACK)
+    title_text = title_font.render('Welcome to Checkers Game', True, '#BF40BF')
     screen.blit(title_text, (SIZE // 2 - title_text.get_width() // 2, SIZE // 3.5))
 
     rules_button = pygame.Rect(SIZE // 4, SIZE // 2, SIZE // 2, 50)
@@ -138,6 +144,20 @@ opp = {'W': ['B', 'P'], 'B': ['W', 'Y'], 'Y': ['B', 'P'], 'P': ['W', 'Y']}
 color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 pygame.init()
 
+with open("training_datap1.json", 'r') as f:
+    Q_table =  json.load(f)
+
+
+def board_to_str(state):
+    str_state = ''
+    for row in range(8):
+        for col in range(8):
+            if state[row][col] == '':
+                str_state += ' '
+            else:
+                str_state += state[row][col]
+    return str_state
+
 
 ##############################################################################################################################
 
@@ -154,6 +174,13 @@ def evaluate_board (board) -> int:
                 elif piece == 'B' or piece == 'P':
                     score -= 50
     return score
+
+
+def evaluate_reward(board, current_player, killed):
+    reward = 0
+    if killed : reward += 1
+    return reward
+
 
 def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
     possible_pos1, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
@@ -267,6 +294,17 @@ def update_possible_moves (board, killed, current_player):
 
 ########################################################################################################################################
 
+def valid_moves(board, killed, current_player):
+    valid_moves = []
+    can_goto_list, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
+    for row in range(8):
+        for col in range(8):
+            if len(can_goto_list[row][col]) != 0:
+                for pos2 in can_goto_list[row][col]:
+                    valid_moves.append(str(row) + str(col) + str(pos2[0]) + str(pos2[1]))
+    return valid_moves
+
+
 def move_in_board (board, pos1, pos2):
     current_color = board[pos1[0]][pos1[1]]
     killed = False
@@ -299,6 +337,11 @@ class checkers:
         self.current_color = 'W'
         self.killed = False
         self.zigzag = False
+        self.all_moves = []
+        self.epsilon = 1
+        self.init_graphics()
+
+    def init_graphics(self):
         for row in range(0, 8):
             for col in range(0, 8):
                 if (row + col) % 2 == 1:
@@ -311,30 +354,78 @@ class checkers:
                         pygame.draw.circle(self.screen, "red",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
         self.can_goto = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)], [], [(3, 1), (3, 3)], [], [(3, 3), (3, 5)], [], [(3, 5), (3, 7)], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 
+
     def paint_green(self, pos):
         pygame.draw.rect(self.screen, "green", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+
+    def update_graphics(self, pos1, pos2):
+        self.paint_green(pos1)
+        pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]], ((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+        if self.killed:
+            self.paint_green( ((pos1[0] + pos2[0]) // 2, (pos1[1] + pos2[1]) // 2) )
 
 ##########################################################################################################################################
 
     def move (self, pos1, pos2):
-        if len(self.mandatory) != 0 and (pos1 not in self.mandatory or (abs(pos1[0] - pos2[0]) != 2 and abs(pos1[1] - pos2[1]) != 2)):
-            return
-
-        print (pos1, pos2)
         if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
             self.board, self.killed = move_in_board(self.board, pos1, pos2)
-            
-            self.paint_green(pos1)
-            pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]], ((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+            self.update_graphics(pos1, pos2)
             self.current_player = pos2
-            if self.killed:
-                 self.paint_green( ((pos1[0] + pos2[0]) // 2, (pos1[1] + pos2[1]) // 2) )
-            
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
                 self.running = False
-                print (f"GAME WON BY : {self.current_color}")
+                if self.current_color in ('B', 'P'):
+                    print (f"GAME WON BY : {self.current_color}")
+
+
+    def choose_action(self, state):
+        str_state = board_to_str(state)
+        if np.random.rand() < self.epsilon or str_state not in Q_table.keys():
+            return  random.choice(valid_moves(state, self.killed, self.current_player))
+        else:
+            max_q, best_action = -10000, 0
+            for move in Q_table[str_state].keys():
+                if Q_table[str_state][move] >= max_q:
+                    max_q = Q_table[str_state][move]
+                    best_action = move
+            return best_action
+
+    def learn(self, current_state, str_current_state, action, reward, str_next_state):
+        if str_current_state not in Q_table.keys() or action not in Q_table[str_current_state]:
+            Q_table[str_current_state] = dict()
+            for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
+                Q_table[str_current_state][action] = 0
+
+        next_best_score = 0
+        if str_next_state in Q_table:
+            for act in Q_table[str_next_state]:
+                next_best_score = max(Q_table[str_next_state][act], next_best_score)
+
+        Q_table[str_current_state][action] += (learning_rate * (reward + discount_rate * next_best_score - Q_table[str_current_state][action]))
+
+#########################################################################################################################################
+
+    def rl_play(self):
+        if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
+            return
+        str_state = board_to_str(deepcopy(self.board))
+        action = self.choose_action(deepcopy(self.board))
+        action_tup = ((int(action[0]), int(action[1])), (int(action[2]), int(action[3])))
+
+        next_state, killed = move_in_board(deepcopy(self.board), action_tup[0], action_tup[1])
+        str_next_state = board_to_str(next_state)
+
+        reward = evaluate_reward(next_state, action_tup[0], killed)
+        self.learn(deepcopy(self.board), deepcopy(str_state), action, reward, str_next_state)
+
+        self.current_player = action_tup[0]
+        self.move(action_tup[0], action_tup[1])
+        self.all_moves.append((deepcopy(str_state), action))
+
+        if self.zigzag and self.running:
+            self.rl_play()
+
 
 #######################################################################################################################################
 
@@ -365,6 +456,7 @@ class checkers:
                         if selected_piece != None and not self.zigzag and self.running:
                             
                             if mode == "Minimax Bot" : self.minimax_play()
+                            elif mode == "RL Bot" : self.rl_play()
 
                         selected_piece = None
                 pygame.display.flip()
@@ -417,34 +509,36 @@ def play():
                         in_home_page = True
                         in_rules_page = False
                 elif in_game_mode:
-                    if player_button.collidepoint(event.pos):
+                    if back_button.collidepoint(event.pos):
                         draw_animated_button(rules_button, "2 Player Game", True)
                         pygame.display.flip()
                         time.sleep(0.1)
                         draw_animated_button(rules_button, "2 Player Game", False)
-                        mode = "Human"
-                    elif minimax_button.collidepoint(event.pos):
-                        draw_animated_button(rules_button, "2 Player Game", True)
-                        pygame.display.flip()
-                        time.sleep(0.1)
-                        draw_animated_button(rules_button, "2 Player Game", False)
-                        mode = "Minimax Bot"
-                    elif rl_button.collidepoint(event.pos):
-                        draw_animated_button(rules_button, "2 Player Game", True)
-                        pygame.display.flip()
-                        time.sleep(0.1)
-                        draw_animated_button(rules_button, "2 Player Game", False)
-                        print("RL")
+                        in_game_mode = False
+                        in_home_page = True
                     
-                    elif back_button.collidepoint(event.pos):
-                        draw_animated_button(rules_button, "2 Player Game", True)
-                        pygame.display.flip()
-                        time.sleep(0.1)
-                        draw_animated_button(rules_button, "2 Player Game", False)
-                        print("BL")
-                    start(mode)
-                    in_game_mode = False
-                    in_home_page = True
+                    else:
+                        if player_button.collidepoint(event.pos):
+                            draw_animated_button(rules_button, "2 Player Game", True)
+                            pygame.display.flip()
+                            time.sleep(0.1)
+                            draw_animated_button(rules_button, "2 Player Game", False)
+                            mode = "Human"
+                        elif minimax_button.collidepoint(event.pos):
+                            draw_animated_button(rules_button, "2 Player Game", True)
+                            pygame.display.flip()
+                            time.sleep(0.1)
+                            draw_animated_button(rules_button, "2 Player Game", False)
+                            mode = "Minimax Bot"
+                        elif rl_button.collidepoint(event.pos):
+                            draw_animated_button(rules_button, "2 Player Game", True)
+                            pygame.display.flip()
+                            time.sleep(0.1)
+                            draw_animated_button(rules_button, "2 Player Game", False)
+                            mode = "RL Bot"
+
+                        start(mode)
+                        in_game_mode = True
 
         if in_home_page:
             home_page(animation_step)
@@ -461,4 +555,3 @@ def play():
 
 
 play()
-
