@@ -2,9 +2,9 @@ import numpy as np
 import pygame
 from copy import deepcopy
 import random
+import json
 
-epsilon = 0.1
-learning_rate = 0.1
+learning_rate = 0.4
 discount_rate = 0.9
 Q_table = dict()
 
@@ -20,7 +20,8 @@ color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 pygame.init()
 
 
-
+with open("training_data2.json", 'r') as f:
+    Q_table =  json.load(f)
 
 
 def board_to_str(state):
@@ -47,6 +48,14 @@ def evaluate_board (board) -> int:
                 elif piece == 'B' or piece == 'P':
                     score -= 50
     return score
+
+
+def evaluate_reward(board, current_player, killed):
+    reward = 0
+    if killed : reward += 1
+    return reward
+
+
 
 
 def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
@@ -168,7 +177,7 @@ def valid_moves(board, killed, current_player):
         for col in range(8):
             if len(can_goto_list[row][col]) != 0:
                 for pos2 in can_goto_list[row][col]:
-                    valid_moves.append(((row, col), pos2))
+                    valid_moves.append(str(row) + str(col) + str(pos2[0]) + str(pos2[1]))
     return valid_moves
 
 
@@ -204,6 +213,8 @@ class checkers:
         self.current_color = 'W'
         self.killed = False
         self.zigzag = False
+        self.all_moves = []
+        self.epsilon = 1
         self.init_graphics()
 
 
@@ -238,7 +249,7 @@ class checkers:
 
 
     def move (self, pos1, pos2):
-        print (pos1, pos2)
+        #print (pos1, pos2)
         if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
             self.board, self.killed = move_in_board(self.board, pos1, pos2)
@@ -247,7 +258,8 @@ class checkers:
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
                 self.running = False
-                print (f"GAME WON BY : {self.current_color}")
+                if self.current_color in ('B', 'P'):
+                    print (f"GAME WON BY : {self.current_color}")
 
 
 #######################################################################################################################################
@@ -255,7 +267,7 @@ class checkers:
 
     def choose_action(self, state):
         str_state = board_to_str(state)
-        if np.random.rand() < epsilon or str_state not in Q_table.keys():
+        if np.random.rand() < self.epsilon or str_state not in Q_table.keys():
             return  random.choice(valid_moves(state, self.killed, self.current_player))
         else:
             max_q, best_action = -10000, 0
@@ -265,11 +277,8 @@ class checkers:
                     best_action = move
             return best_action
 
-    def learn(self, current_state, action, reward, next_state):
-        str_current_state = board_to_str(current_state)
-        str_next_state = board_to_str(next_state)
-
-        if str_current_state not in Q_table.keys():
+    def learn(self, current_state, str_current_state, action, reward, str_next_state):
+        if str_current_state not in Q_table.keys() or action not in Q_table[str_current_state]:
             Q_table[str_current_state] = dict()
             for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
                 Q_table[str_current_state][action] = 0
@@ -286,12 +295,20 @@ class checkers:
     def rl_play(self):
         if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
             return
+        str_state = board_to_str(deepcopy(self.board))
         action = self.choose_action(deepcopy(self.board))
-        next_state, killed = move_in_board(deepcopy(self.board), action[0], action[1])
-        reward = evaluate_board(next_state)
-        self.learn(deepcopy(self.board), action, reward, next_state)
-        self.current_player = action[0]
-        self.move(action[0], action[1])
+        action_tup = ((int(action[0]), int(action[1])), (int(action[2]), int(action[3])))
+
+        next_state, killed = move_in_board(deepcopy(self.board), action_tup[0], action_tup[1])
+        str_next_state = board_to_str(next_state)
+
+        reward = evaluate_reward(next_state, action_tup[0], killed)
+        self.learn(deepcopy(self.board), deepcopy(str_state), action, reward, str_next_state)
+
+        self.current_player = action_tup[0]
+        self.move(action_tup[0], action_tup[1])
+        self.all_moves.append((deepcopy(str_state), action))
+
         if self.zigzag and self.running:
             self.rl_play()
 
@@ -333,23 +350,48 @@ def human_vs_(mode = "Human"):
     obj = checkers()
     obj.execute(mode)
 
+
+
 def train_RL():
-    for ep in range(100):
-        moves = 0
-        obj = checkers()
-        while moves < 150 and obj.running:
-            obj.rl_play()
+    epsilon = 1
+    for ep in range(10000):
+        if ep % 500 == 0:
+            print ("Episode no. : ", ep)
+            if epsilon > 0.01: epsilon -= 0.05
+            if epsilon * 100 < 1 : epsilon = 0.04
+            print ("Epsilon = ", epsilon)
+
+        game = checkers()
+        game.epsilon, moves = epsilon, 0
+        while moves < 150 and game.running:
+            game.rl_play()
             moves += 1
-            if obj.running:
-                obj.minimax_play()
+            if game.running:
+                game.minimax_play()
                 moves += 1
+
+        game_end_reward = 0
+        str_board = board_to_str(game.board)
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 13
+        else                                            : game_end_reward = -6
+        for state, action in game.all_moves:
+            if action in Q_table[state].keys():
+                Q_table[state][action] += game_end_reward
 
 
 
 
 # BOT TRAINING :
 train_RL()
-print (Q_table)
+with open("training_data2.json", 'w') as f:
+    json.dump(Q_table, f)
+
+
+print ("########### PRINTING DATA IN JSON FILE ###############")
+data = 0
+with open("training_data2.json", 'r') as f:
+    data = json.load(f)
+#print (data)
 
 
 
