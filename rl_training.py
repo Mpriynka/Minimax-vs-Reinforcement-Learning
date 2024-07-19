@@ -5,7 +5,7 @@ import random
 import json
 
 learning_rate = 0.4
-discount_rate = 0.9
+discount_rate = 0.85
 Q_table = dict()
 
 SIZE = 800
@@ -20,7 +20,7 @@ color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 pygame.init()
 
 
-with open("training_data2.json", 'r') as f:
+with open("training_datap2.json", 'r') as f:
     Q_table =  json.load(f)
 
 
@@ -58,7 +58,7 @@ def evaluate_reward(board, current_player, killed):
 
 
 
-def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
+def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
     possible_pos1, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
 
     if depth == 0 or game_over:
@@ -75,10 +75,13 @@ def minimax (board, killed, prev_player, current_player, depth :int, maximizing_
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(temp_board, killed, pos1,  pos2, depth - 1, False)
+                        evalu,_ = minimax(alpha, beta, temp_board, killed, pos1,  pos2, depth - 1, False)
                         max_eval = max(max_eval, evalu)
                         if max_eval == evalu:
                             best_move = (pos1, pos2)
+                        alpha= max(alpha, max_eval)
+                        if beta <= alpha :
+                            break
         return max_eval, best_move
     else:
         min_eval = 100000
@@ -91,10 +94,13 @@ def minimax (board, killed, prev_player, current_player, depth :int, maximizing_
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(temp_board, killed,pos1,  pos2, depth - 1, True)
+                        evalu,_ = minimax(alpha, beta, temp_board, killed,pos1,  pos2, depth - 1, True)
                         min_eval = min(min_eval, evalu)
                         if min_eval == evalu:
                             best_move = (pos1, pos2)
+                        beta= min(beta, min_eval)
+                        if beta <= alpha :
+                            break
         return min_eval, best_move
 
 
@@ -253,7 +259,7 @@ class checkers:
         if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
             self.board, self.killed = move_in_board(self.board, pos1, pos2)
-            self.update_graphics(pos1, pos2)
+            #self.update_graphics(pos1, pos2)
             self.current_player = pos2
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
@@ -314,10 +320,10 @@ class checkers:
 
 
     def minimax_play(self):
-        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, 2, True)
+        evalu, best_move = minimax(-10000, 10000, self.board, self.killed,(0,0), self.current_player, 3, True)
         self.move(best_move[0], best_move[1])
         while self.zigzag:
-            evalu, best_move = minimax(self.board, self.killed, (0,0), self.current_player, 2, True)
+            evalu, best_move = minimax(-10000, 10000, self.board, self.killed, (0,0), self.current_player, 3, True)
             self.move(best_move[0], best_move[1])
 
 
@@ -353,17 +359,17 @@ def human_vs_(mode = "Human"):
 
 
 def train_RL():
-    epsilon = 1
-    for ep in range(10000):
-        if ep % 500 == 0:
+    epsilon = 0
+    for ep in range(100):
+        if ep % 10 == 0:
             print ("Episode no. : ", ep)
-            if epsilon > 0.01: epsilon -= 0.05
-            if epsilon * 100 < 1 : epsilon = 0.04
+            #if epsilon > 0.1: epsilon -= 0.05
+            #if epsilon * 100 < 5 : epsilon = 0.05
             print ("Epsilon = ", epsilon)
 
         game = checkers()
         game.epsilon, moves = epsilon, 0
-        while moves < 150 and game.running:
+        while moves < 120 and game.running:
             game.rl_play()
             moves += 1
             if game.running:
@@ -372,8 +378,8 @@ def train_RL():
 
         game_end_reward = 0
         str_board = board_to_str(game.board)
-        if str_board.count('W') <= str_board.count('B') : game_end_reward = 13
-        else                                            : game_end_reward = -6
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 10
+        else                                            : game_end_reward = -10
         for state, action in game.all_moves:
             if action in Q_table[state].keys():
                 Q_table[state][action] += game_end_reward
@@ -382,17 +388,19 @@ def train_RL():
 
 
 # BOT TRAINING :
+
 train_RL()
-with open("training_data2.json", 'w') as f:
+'''
+with open("training_datap2.json", 'w') as f:
     json.dump(Q_table, f)
-
-
-print ("########### PRINTING DATA IN JSON FILE ###############")
+'''
+print ("########### PRINTED DATA IN JSON FILE (DEPTH 3) ###############")
+'''
 data = 0
-with open("training_data2.json", 'r') as f:
+with open("training_datap2.json", 'r') as f:
     data = json.load(f)
 #print (data)
-
+'''
 
 
 # HUMAN VS
