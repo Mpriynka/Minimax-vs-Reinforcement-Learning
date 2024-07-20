@@ -2,10 +2,10 @@ import numpy as np
 import pygame
 from copy import deepcopy
 import random
+import json
 
-epsilon = 0.1
-learning_rate = 0.1
-discount_rate = 0.9
+learning_rate = 0.4
+discount_rate = 0.85
 Q_table = dict()
 
 SIZE = 800
@@ -21,73 +21,24 @@ pygame.init()
 
 
 
+def load_q_table():
+    with open("training_datap2.json", 'r') as f:
+        Q_table =  json.load(f)
 
 
 def board_to_str(state):
     str_state = ''
     for row in range(8):
         for col in range(8):
-            if state[row][col] == '':
-                str_state += ' '
-            else:
-                str_state += state[row][col]
+            if state[row][col] == '' : str_state += ' '
+            else                     : str_state += state[row][col]
     return str_state
 
 
-def evaluate_board (board) -> int:
-    score = 0
-    change_in_score = {'W': 100, 'B': -100, 'Y': 200, 'P': -200, '': 0}
-    for row in range(8):
-        for col in range(8):
-            piece = board[row][col]
-            score += change_in_score[piece]
-            if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
-                if (piece == 'W' or piece == 'Y'):
-                    score += 50
-                elif piece == 'B' or piece == 'P':
-                    score -= 50
-    return score
-
-
-def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
-    possible_pos1, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
-
-    if depth == 0 or game_over:
-        return evaluate_board(board), (prev_player, current_player)
-
-
-    if maximizing_player:
-        max_eval = -100000
-        best_move = ((0,0), (0,0))
-        for row in range(8):
-            for col in range(8):
-                possible_pos2 = possible_pos1[row][col]
-                if len(possible_pos2) != 0:
-                    pos1 = (row, col)
-                    for pos2 in possible_pos2:
-                        temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(temp_board, killed, pos1,  pos2, depth - 1, False)
-                        max_eval = max(max_eval, evalu)
-                        if max_eval == evalu:
-                            best_move = (pos1, pos2)
-        return max_eval, best_move
-    else:
-        min_eval = 100000
-        best_move = ((0,0), (0,0))
-        for row in range(8):
-            for col in range(8):
-                possible_pos2 = possible_pos1[row][col]
-
-                if len(possible_pos2) != 0:
-                    pos1 = (row, col)
-                    for pos2 in possible_pos2:
-                        temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(temp_board, killed,pos1,  pos2, depth - 1, True)
-                        min_eval = min(min_eval, evalu)
-                        if min_eval == evalu:
-                            best_move = (pos1, pos2)
-        return min_eval, best_move
-
+def evaluate_reward(board, current_player, killed):
+    reward = 0
+    if killed : reward += 1
+    return reward
 
 
 def update_possible_moves (board, killed, current_player):
@@ -160,7 +111,6 @@ def update_possible_moves (board, killed, current_player):
     return can_goto_list, zigzag, killed, game_over
 
 
-
 def valid_moves(board, killed, current_player):
     valid_moves = []
     can_goto_list, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
@@ -168,9 +118,8 @@ def valid_moves(board, killed, current_player):
         for col in range(8):
             if len(can_goto_list[row][col]) != 0:
                 for pos2 in can_goto_list[row][col]:
-                    valid_moves.append(((row, col), pos2))
+                    valid_moves.append(str(row) + str(col) + str(pos2[0]) + str(pos2[1]))
     return valid_moves
-
 
 
 def move_in_board (board, pos1, pos2):
@@ -191,7 +140,10 @@ def move_in_board (board, pos1, pos2):
         board[(pos1[0] + pos2[0]) // 2][(pos1[1] + pos2[1]) // 2] = ''
     return board, killed
 
-########################################################################################################################################
+
+
+
+
 
 class checkers:
 
@@ -204,8 +156,9 @@ class checkers:
         self.current_color = 'W'
         self.killed = False
         self.zigzag = False
+        self.all_moves = []
+        self.epsilon = 0
         self.init_graphics()
-
 
 
     def init_graphics(self):
@@ -222,10 +175,8 @@ class checkers:
         self.can_goto = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)], [], [(3, 1), (3, 3)], [], [(3, 3), (3, 5)], [], [(3, 5), (3, 7)], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 
 
-
     def paint_green(self, pos):
         pygame.draw.rect(self.screen, "green", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
-
 
 
     def update_graphics(self, pos1, pos2):
@@ -233,7 +184,6 @@ class checkers:
         pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]], ((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
         if self.killed:
             self.paint_green( ((pos1[0] + pos2[0]) // 2, (pos1[1] + pos2[1]) // 2) )
-
 
 
 
@@ -247,15 +197,14 @@ class checkers:
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
                 self.running = False
-                print (f"GAME WON BY : {self.current_color}")
+                if self.current_color in ('B', 'P'):
+                    print (f"GAME WON BY : {self.current_color}")
 
-
-#######################################################################################################################################
 
 
     def choose_action(self, state):
         str_state = board_to_str(state)
-        if np.random.rand() < epsilon or str_state not in Q_table.keys():
+        if np.random.rand() < self.epsilon or str_state not in Q_table.keys():
             return  random.choice(valid_moves(state, self.killed, self.current_player))
         else:
             max_q, best_action = -10000, 0
@@ -265,11 +214,10 @@ class checkers:
                     best_action = move
             return best_action
 
-    def learn(self, current_state, action, reward, next_state):
-        str_current_state = board_to_str(current_state)
-        str_next_state = board_to_str(next_state)
 
-        if str_current_state not in Q_table.keys():
+
+    def learn(self, current_state, str_current_state, action, reward, str_next_state):
+        if str_current_state not in Q_table.keys() or action not in Q_table[str_current_state]:
             Q_table[str_current_state] = dict()
             for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
                 Q_table[str_current_state][action] = 0
@@ -281,30 +229,31 @@ class checkers:
 
         Q_table[str_current_state][action] += (learning_rate * (reward + discount_rate * next_best_score - Q_table[str_current_state][action]))
 
-#########################################################################################################################################
+
 
     def rl_play(self):
         if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
             return
+        str_state = board_to_str(deepcopy(self.board))
         action = self.choose_action(deepcopy(self.board))
-        next_state, killed = move_in_board(deepcopy(self.board), action[0], action[1])
-        reward = evaluate_board(next_state)
-        self.learn(deepcopy(self.board), action, reward, next_state)
-        self.current_player = action[0]
-        self.move(action[0], action[1])
+        action_tup = ((int(action[0]), int(action[1])), (int(action[2]), int(action[3])))
+
+        next_state, killed = move_in_board(deepcopy(self.board), action_tup[0], action_tup[1])
+        str_next_state = board_to_str(next_state)
+
+        reward = evaluate_reward(next_state, action_tup[0], killed)
+        self.learn(deepcopy(self.board), deepcopy(str_state), action, reward, str_next_state)
+
+        self.current_player = action_tup[0]
+        self.move(action_tup[0], action_tup[1])
+        self.all_moves.append((deepcopy(str_state), action))
+
         if self.zigzag and self.running:
             self.rl_play()
 
 
-    def minimax_play(self):
-        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, 2, True)
-        self.move(best_move[0], best_move[1])
-        while self.zigzag:
-            evalu, best_move = minimax(self.board, self.killed, (0,0), self.current_player, 2, True)
-            self.move(best_move[0], best_move[1])
 
-
-    def execute (self, mode):
+    def execute (self):
         selected_piece = None
         while self.running:
             for event in pygame.event.get():
@@ -313,7 +262,7 @@ class checkers:
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
-                    if selected_piece is None and self.board[row][col] != '':
+                    if selected_piece is None and self.board[row][col] in ('B', 'P'):
                         selected_piece = (row, col)
                     else:
                         # Human turn
@@ -321,46 +270,21 @@ class checkers:
                         self.move(selected_piece, (row, col))
                         # Bot turn
                         if selected_piece != None and not self.zigzag and self.running:
-                            if mode == "Minimax Bot" : self.minimax_play()
-                            elif mode == "RL Bot" : self.rl_play()
+                            self.rl_play()
                         selected_piece = None
                 pygame.display.flip()
                 self.clock.tick(60)
 
-###################################################################################################################################
-
-def human_vs_(mode = "Human"):
-    obj = checkers()
-    obj.execute(mode)
-
-def train_RL():
-    for ep in range(100):
-        moves = 0
-        obj = checkers()
-        while moves < 150 and obj.running:
-            obj.rl_play()
-            moves += 1
-            if obj.running:
-                obj.minimax_play()
-                moves += 1
 
 
 
-'''
-# BOT TRAINING :
-train_RL()
-print (Q_table)
-'''
 
-# HUMAN VS
+def human_vs_rl():
+    game = checkers()
+    load_q_table()
+    game.execute()
+    for line in game.board:
+        print (line)
 
-human_vs_("RL Bot")
-'''
-human_vs_("Minimax Bot")
-human_vs_("Human")
-'''
-#PRINT BOARD
-'''
-for line in obj.board:
-    print (line)
-'''
+
+human_vs_rl()
