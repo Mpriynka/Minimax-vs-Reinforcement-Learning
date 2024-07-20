@@ -457,6 +457,7 @@ class checkers:
         if mode == "RL Bot":
             self.can_goto = BLACK_STARTS
             self.rl_play()
+        if mode == "Human": human_piece_set = ('W', 'Y', 'B', 'P')
 
         selected_piece = None
         while self.running:
