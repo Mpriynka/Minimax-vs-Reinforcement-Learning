@@ -12,16 +12,18 @@ SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
+DEPTH = 3
 black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
 empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
 opp = {'W': ['B', 'P'], 'B': ['W', 'Y'], 'Y': ['B', 'P'], 'P': ['W', 'Y']}
 color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
+WHITE_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [(4,0),(4,2)], [], [(4,2),(4,4)], [], [(4,4),(4,6)], [], [(4,6)]] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 pygame.init()
 
-
-with open("training_datap2.json", 'r') as f:
-    Q_table =  json.load(f)
+def load_q_table():
+    with open("training_datap3.json", 'r') as f:
+        Q_table =  json.load(f)
 
 
 def board_to_str(state):
@@ -63,7 +65,6 @@ def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int
 
     if depth == 0 or game_over:
         return evaluate_board(board), (prev_player, current_player)
-
 
     if maximizing_player:
         max_eval = -100000
@@ -215,6 +216,7 @@ class checkers:
         self.screen = pygame.display.set_mode((SIZE, SIZE))
         self.clock = pygame.time.Clock()
         self.board = np.array([black[:-1], black[1:], black[:-1],empty, empty, white[:-1], white[1:], white[:-1]])
+        self.can_goto = WHITE_STARTS
         self.current_player = (-1, -1)
         self.current_color = 'W'
         self.killed = False
@@ -236,8 +238,7 @@ class checkers:
                         pygame.draw.circle(self.screen, "white",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                     elif self.board[row][col] == 'B':
                         pygame.draw.circle(self.screen, "red",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-        self.can_goto = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)], [], [(3, 1), (3, 3)], [], [(3, 3), (3, 5)], [], [(3, 5), (3, 7)], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
-
+   
 
 
     def paint_green(self, pos):
@@ -268,7 +269,6 @@ class checkers:
                     print (f"GAME WON BY : {self.current_color}")
 
 
-#######################################################################################################################################
 
 
     def choose_action(self, state):
@@ -296,7 +296,8 @@ class checkers:
 
         Q_table[str_current_state][action] += (learning_rate * (reward + discount_rate * next_best_score - Q_table[str_current_state][action]))
 
-#########################################################################################################################################
+
+
 
     def rl_play(self):
         if len(valid_moves(deepcopy(self.board), self.killed, self.current_player)) == 0:
@@ -320,47 +321,21 @@ class checkers:
 
 
     def minimax_play(self):
-        evalu, best_move = minimax(-10000, 10000, self.board, self.killed,(0,0), self.current_player, 3, True)
+        evalu, best_move = minimax(-10000, 10000, self.board, self.killed,(0,0), self.current_player, DEPTH, True)
         self.move(best_move[0], best_move[1])
         while self.zigzag:
-            evalu, best_move = minimax(-10000, 10000, self.board, self.killed, (0,0), self.current_player, 3, True)
+            evalu, best_move = minimax(-10000, 10000, self.board, self.killed, (0,0), self.current_player, DEPTH, True)
             self.move(best_move[0], best_move[1])
 
 
-    def execute (self, mode):
-        selected_piece = None
-        while self.running:
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    self.running = False
-                elif event.type == pygame.MOUSEBUTTONDOWN:
-                    x, y = pygame.mouse.get_pos()
-                    row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
-                    if selected_piece is None and self.board[row][col] != '':
-                        selected_piece = (row, col)
-                    else:
-                        # Human turn
-                        self.current_player = selected_piece
-                        self.move(selected_piece, (row, col))
-                        # Bot turn
-                        if selected_piece != None and not self.zigzag and self.running:
-                            if mode == "Minimax Bot" : self.minimax_play()
-                            elif mode == "RL Bot" : self.rl_play()
-                        selected_piece = None
-                pygame.display.flip()
-                self.clock.tick(60)
 
 ###################################################################################################################################
 
-def human_vs_(mode = "Human"):
-    obj = checkers()
-    obj.execute(mode)
-
-
 
 def train_RL():
+    load_q_table()
     epsilon = 0
-    for ep in range(100):
+    for ep in range(10):
         if ep % 10 == 0:
             print ("Episode no. : ", ep)
             #if epsilon > 0.1: epsilon -= 0.05
@@ -370,10 +345,10 @@ def train_RL():
         game = checkers()
         game.epsilon, moves = epsilon, 0
         while moves < 120 and game.running:
-            game.rl_play()
+            game.minimax_play()
             moves += 1
             if game.running:
-                game.minimax_play()
+                game.rl_play()
                 moves += 1
 
         game_end_reward = 0
@@ -391,26 +366,13 @@ def train_RL():
 
 train_RL()
 '''
-with open("training_datap2.json", 'w') as f:
+with open("training_datap3.json", 'w') as f:
     json.dump(Q_table, f)
 '''
 print ("########### PRINTED DATA IN JSON FILE (DEPTH 3) ###############")
 '''
 data = 0
-with open("training_datap2.json", 'r') as f:
+with open("training_datap3.json", 'r') as f:
     data = json.load(f)
 #print (data)
-'''
-
-
-# HUMAN VS
-'''
-human_vs_("RL Bot")
-human_vs_("Minimax Bot")
-human_vs_("Human")
-'''
-#PRINT BOARD
-'''
-for line in obj.board:
-    print (line)
 '''
