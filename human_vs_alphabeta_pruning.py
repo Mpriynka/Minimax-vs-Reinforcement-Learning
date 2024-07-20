@@ -6,11 +6,13 @@ SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
+DEPTH = 3
 black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
 empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
 opp = {'W': ['B', 'P'], 'B': ['W', 'Y'], 'Y': ['B', 'P'], 'P': ['W', 'Y']}
 color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
+WHITE_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [(4,0),(4,2)], [], [(4,2),(4,4)], [], [(4,4),(4,6)], [], [(4,6)]] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 pygame.init()
 
 
@@ -24,15 +26,15 @@ def evaluate_board (board) -> int:
             score += change_in_score[piece]
             if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
                 if (piece == 'W' or piece == 'Y'):
-                    score -= 50
+                    score -= 25
                 elif piece == 'B' or piece == 'P':
-                    score += 50
+                    score += 25
     return score
 
 
 
 
-def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
+def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
     possible_pos1, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
     
     if depth == 0 or game_over:
@@ -48,10 +50,13 @@ def minimax (board, killed, prev_player, current_player, depth :int, maximizing_
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(temp_board, killed, pos1,  pos2, depth - 1, False)
+                        evalu,_ = minimax(alpha, beta, temp_board, killed, pos1,  pos2, depth - 1, False)
                         max_eval = max(max_eval, evalu)
                         if max_eval == evalu:
                             best_move = (pos1, pos2)
+                        alpha= max(alpha, max_eval)
+                        if beta <= alpha :
+                            break
         return max_eval, best_move
     else:
         min_eval = 100000
@@ -64,10 +69,13 @@ def minimax (board, killed, prev_player, current_player, depth :int, maximizing_
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(temp_board, killed,pos1,  pos2, depth - 1, True)
+                        evalu,_ = minimax(alpha, beta, temp_board, killed,pos1,  pos2, depth - 1, True)
                         min_eval = min(min_eval, evalu)
                         if min_eval == evalu:
                             best_move = (pos1, pos2)
+                        beta= min(beta, min_eval)
+                        if beta <= alpha :
+                            break
         return min_eval, best_move
 
 
@@ -178,6 +186,7 @@ class checkers:
         self.clock = pygame.time.Clock()
         self.mandatory = set()
         self.board = np.array([black[:-1], black[1:], black[:-1],empty, empty, white[:-1], white[1:], white[:-1]])
+        self.can_goto = WHITE_STARTS
         self.current_player = (-1, -1)
         self.current_color = 'W'
         self.killed = False
@@ -192,13 +201,11 @@ class checkers:
                         pygame.draw.circle(self.screen, "white",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                     elif self.board[row][col] == 'B':
                         pygame.draw.circle(self.screen, "red",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-        self.can_goto = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [(4,0),(4,2)], [], [(4,2),(4,4)], [], [(4,4),(4,6)], [], [(4,6)]] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
+
 
 
     def paint_green(self, pos):
         pygame.draw.rect(self.screen, "green", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
-
-
 
 
 
@@ -223,6 +230,14 @@ class checkers:
 
 
 
+    def minimax_play(self):
+        evalu, best_move = minimax(10000, 10000, self.board, self.killed,(0,0), self.current_player, DEPTH, True)
+        self.move(best_move[0], best_move[1])
+        while self.zigzag:
+            evalu, best_move = minimax(10000, 10000, self.board, self.killed, (0,0), self.current_player, DEPTH, True)
+            self.move(best_move[0], best_move[1])
+
+
 
     def execute (self):
         selected_piece = None
@@ -244,11 +259,7 @@ class checkers:
                         self.move(selected_piece, (row, col))
                         # Bot turn
                         if selected_piece != None and not self.zigzag:
-                            evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, 3, True)
-                            self.move(best_move[0], best_move[1])
-                            while self.zigzag:
-                                evalu, best_move = minimax(self.board, self.killed, (0,0), self.current_player, 3, True)
-                                self.move(best_move[0], best_move[1])
+                            self.minimax_play()
                         selected_piece = None
                 pygame.display.flip()
                 self.clock.tick(60)
