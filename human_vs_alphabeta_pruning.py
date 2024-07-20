@@ -17,16 +17,16 @@ pygame.init()
 
 def evaluate_board (board) -> int:
     score = 0
-    change_in_score = {'W': 100, 'B': -100, 'Y': 200, 'P': -200, '': 0}
+    change_in_score = {'W': -100, 'B': 100, 'Y': -200, 'P': 200, '': 0}
     for row in range(8):
         for col in range(8):
             piece = board[row][col]
             score += change_in_score[piece]
             if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
                 if (piece == 'W' or piece == 'Y'):
-                    score += 50
-                elif piece == 'B' or piece == 'P':
                     score -= 50
+                elif piece == 'B' or piece == 'P':
+                    score += 50
     return score
 
 
@@ -236,7 +236,7 @@ class checkers:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
 
-                    if selected_piece is None and self.board[row][col] != '':
+                    if selected_piece is None and self.board[row][col] in ('W', 'Y'):
                         selected_piece = (row, col)
                     else:
                         # Human turn
