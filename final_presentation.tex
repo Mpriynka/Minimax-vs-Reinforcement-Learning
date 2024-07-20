@@ -1,86 +1,99 @@
 \documentclass[9pt]{beamer}
-% Created By Gouthaman KG
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% Use roboto Font (recommended)
-\usepackage[sfdefault]{roboto}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+\usepackage{lipsum} % For dummy text
+\usepackage{tikz}   % For drawing borders
 
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% Define where theme files are located. ('/styles')
-\usepackage{styles/fluxmacros}
-\usefolder{styles}
-% Use Flux theme v0.1 beta
-% Available style: asphalt, blue, red, green, gray 
-\usetheme[style=asphalt]{flux}
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% Extra packages for the demo:
-\usepackage{booktabs}
-\usepackage{colortbl}
-\usepackage{ragged2e}
-\usepackage{schemabloc}
-\usepackage{hyperref}
-\usebackgroundtemplate{
-\includegraphics[width=\paperwidth,height=\paperheight]{assets/background.jpg}}%change this to your preferred background for the presentation.
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% Informations
+% Title information
 \title{AlgoRific}
-\subtitle{Checkers game implementation}
+\subtitle{Checkers Game Implementation}
 \author{Priyanka, Richa, Aakanksha, Dhanshri}
 \date{\today}
 
-\institute{}
-\titlegraphic{assets/gkg.png} %change this to your preferred logo or image(the image is located on the top right corner).
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+% Color theme customization
+\definecolor{myDarkRed}{RGB}{139,0,0}       % Dark Red for emphasis
+\definecolor{myDarkBlue}{RGB}{0,0,139}      % Dark Blue for titles
+\definecolor{myLightGray}{RGB}{240,240,240} % Light Gray for backgrounds
+\definecolor{myGreen}{RGB}{0,128,0}         % Green for section headings
+\definecolor{myOrange}{RGB}{255,140,0}      % Orange for item bullets
+\definecolor{myBackgroundColor}{RGB}{240,248,255} % Alice Blue for background color
 
+% Set colors for beamer
+\setbeamercolor{title}{fg=myDarkRed}
+\setbeamercolor{frametitle}{fg=myDarkBlue}
+\setbeamercolor{section in toc}{fg=myGreen}
+\setbeamercolor{item}{fg=myDarkRed}
+\setbeamercolor{item projected}{bg=myDarkRed}
+\setbeamercolor{block title}{bg=myDarkBlue, fg=white}
+\setbeamercolor{block body}{bg=myLightGray, fg=black}
+\setbeamercolor{enumerate item}{fg=myOrange}
+\setbeamercolor{itemize item}{fg=myOrange}
+\setbeamercolor{background canvas}{bg=myBackgroundColor}
+
+% Bullet and item styles
+\setbeamertemplate{itemize item}{\color{myOrange}$\bullet$}
+\setbeamertemplate{itemize subitem}{\color{myOrange}$\circ$}
+\setbeamertemplate{enumerate items}[default]
+
+% Add borders to the frames
+\addtobeamertemplate{background canvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[thick, color=myDarkBlue] (current page.south west) rectangle (current page.north east);
+  \end{tikzpicture}%
+}{}
+
+% Begin document
 \begin{document}
 
-% Generate title page
-\titlepage
-
+% Title page
 \begin{frame}
- \frametitle{TABLE OF CONTENTS}
- \tableofcontents
+    \titlepage
 \end{frame}
 
+% Table of Contents
+\begin{frame}
+    \frametitle{Table of Contents}
+    \tableofcontents
+\end{frame}
+
+% Section: Brief Description
 \section{Brief Description}
 \begin{frame}{Brief Description}
-Learn, compare and analyze Reinforcement learning and Minimax algorithm
+    \begin{block}{Objective}
+    Learn, compare, and analyze Reinforcement Learning and Minimax algorithm.
+    \end{block}
 \end{frame}
 
-\section{Targets achieved till now}
-\begin{frame}{Targets achieved till now}
-\begin{enumerate}
-\item Human vs Human checkers game
-\item Human vs Minimax bot
-\item Human vs RL bot
-\item RL bot is ready to train
-\end{enumerate}
+% Section: Targets Achieved Till Now
+\section{Targets Achieved Till Now}
+\begin{frame}{Targets Achieved Till Now}
+    \begin{itemize}
+        \item Human vs Human Checkers game
+        \item Human vs Minimax bot
+        \item Human vs RL bot
+        \item RL bot is ready to train
+    \end{itemize}
 \end{frame}
 
-\section{Progress since last report}
-\begin{frame}{Progress since last report}
-\begin{enumerate}
-\item Figured out the code format for RL using Q learning
-\item Built a functional RL Bot
-\item Working on UI of checkers game using pygame
-\end{enumerate}
+% Section: Progress Since Last Report
+\section{Progress Since Last Report}
+\begin{frame}{Progress Since Last Report}
+    \begin{itemize}
+        \item Figured out the code format for RL using Q-learning
+        \item Built a functional RL Bot
+        \item Working on the UI of the Checkers game using Pygame
+    \end{itemize}
 \end{frame}
 
-\section{Goals to be achieved by Friday}
-\begin{frame}{Goals to be achieved by Friday}
-\begin{enumerate}
-\item Train the RL Bot for more episodes
-\item Shift the Q table from a dictionary to a JSON file
-\item Work on UI to make it more presentable
-\item Build a basic structure of the final Analysis presentation
-\end{enumerate}
+% Section: Goals to be Achieved by Friday
+\section{Goals to be Achieved by Friday}
+\begin{frame}{Goals to be Achieved by Friday}
+    \begin{itemize}
+        \item Train the RL Bot for more episodes
+        \item Shift the Q table from a dictionary to a JSON file
+        \item Work on the UI to make it more presentable
+        \item Build a basic structure of the final Analysis presentation
+    \end{itemize}
 \end{frame}
 
 \end{document}
-
