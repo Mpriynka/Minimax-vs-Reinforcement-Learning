@@ -6,6 +6,7 @@ SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
+DEPTH = 3
 black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
 empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
@@ -230,10 +231,10 @@ class checkers:
 
 
     def minimax_play(self):
-        evalu, best_move = minimax(10000, 10000, self.board, self.killed,(0,0), self.current_player, 3, True)
+        evalu, best_move = minimax(10000, 10000, self.board, self.killed,(0,0), self.current_player, DEPTH, True)
         self.move(best_move[0], best_move[1])
         while self.zigzag:
-            evalu, best_move = minimax(10000, 10000, self.board, self.killed, (0,0), self.current_player, 3, True)
+            evalu, best_move = minimax(10000, 10000, self.board, self.killed, (0,0), self.current_player, DEPTH, True)
             self.move(best_move[0], best_move[1])
 
 
