@@ -146,9 +146,9 @@ WHITE_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [
 BLACK_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)], [], [(3, 1), (3, 3)], [], [(3, 3), (3, 5)], [], [(3, 5), (3, 7)], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 pygame.init()
 
-def load_q_table():
-    with open("training_datap2.json", 'r') as f:
-        Q_table =  json.load(f)
+
+with open("training_datap2.json", 'r') as f:
+    Q_table = json.load(f)
 
 
 def board_to_str(state):
@@ -453,13 +453,10 @@ class checkers:
 
 
     def execute (self, mode):
-        human_piece_set = ('W', 'Y', 'B', 'P')
+        human_piece_set = ('W', 'Y')
         if mode == "RL Bot":
             self.can_goto = BLACK_STARTS
-            load_q_table()
-            human_piece_set = ('B', 'P')
-        if mode == "Minimax Bot":
-            human_piece_set = ('W', 'Y')
+            self.rl_play()
 
         selected_piece = None
         while self.running:
