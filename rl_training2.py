@@ -1,4 +1,4 @@
-############## WHITE STARTS ##############
+############## WHITE(minimax) STARTS, RL IS BLACK ##############
 import numpy as np
 import pygame
 from copy import deepcopy
@@ -14,7 +14,7 @@ SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
-DEPTH = 4
+DEPTH = 5
 black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
 empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
@@ -24,10 +24,11 @@ WHITE_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [
 pygame.init()
 
 
-with open("training_datap3.json", 'r') as file:
+with open("training_datap4.json", 'r') as file:
     Q_table =  json.load(file)
-with open("minimax4_data1.json", 'r') as file:
+with open("minimax5_data1.json", 'r') as file:
     minimax4_table = json.load(file)
+
 
 def board_to_str(state):
     str_state = ''
@@ -220,7 +221,7 @@ class checkers:
         self.clock = pygame.time.Clock()
         self.board = np.array([black[:-1], black[1:], black[:-1],empty, empty, white[:-1], white[1:], white[:-1]])
         self.can_goto = WHITE_STARTS
-        self.current_player = (-1, -1)
+        self.current_player = (0, 0)
         self.current_color = 'W'
         self.killed = False
         self.zigzag = False
@@ -341,12 +342,12 @@ class checkers:
 
 
 def train_RL():
-    epsilon = 0
+    epsilon = 1
     for ep in range(1000):
-        if ep % 250 == 0:
+        if ep % 100 == 0:
             print ("Episode no. : ", ep)
-            #if epsilon > 0.1: epsilon -= 0.05
-            #if epsilon * 100 < 5 : epsilon = 0.05
+            if epsilon > 0.1: epsilon -= 0.1
+            if epsilon * 100 < 5 : epsilon = 0.05
             print ("Epsilon = ", epsilon)
 
         game = checkers()
@@ -360,8 +361,8 @@ def train_RL():
 
         game_end_reward = 0
         str_board = board_to_str(game.board)
-        if str_board.count('W') <= str_board.count('B') : game_end_reward = 15
-        else                                            : game_end_reward = -15
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 10
+        else                                            : game_end_reward = -10
         for state, action in game.all_moves:
             if action in Q_table[state].keys():
                 Q_table[state][action] += game_end_reward
@@ -372,12 +373,12 @@ def train_RL():
 # BOT TRAINING :
 
 train_RL()
-'''
-with open("training_datap3.json", 'w') as file:
+
+with open("training_datap4.json", 'w') as file:
     json.dump(Q_table, file)
-with open("minimax4_data1.json", 'w') as file:
+with open("minimax5_data1.json", 'w') as file:
     json.dump(minimax4_table, file)
-'''
+
 
 print ("########### DEPTH 4 :: rl_training2.py :: training_datap3.json :: minimax4_data1.json ###############")
 '''
@@ -387,3 +388,7 @@ with open("training_datap3.json", 'r') as f:
 #print (data)
 '''
 
+
+'''
+RL is Black and plays second
+'''
