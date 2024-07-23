@@ -20,15 +20,15 @@ empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
 opp = {'W': ['B', 'P'], 'B': ['W', 'Y'], 'Y': ['B', 'P'], 'P': ['W', 'Y']}
 color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
+WHITE_COUNT, BLACK_COUNT = 0, 0
 WHITE_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [(4,0),(4,2)], [], [(4,2),(4,4)], [], [(4,4),(4,6)], [], [(4,6)]] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 pygame.init()
 
 
 
-
-with open("rl_vs_rl1.json", 'r') as file:
+with open("rl_vs_rl5.json", 'r') as file:
     Q_table1 =  json.load(file)
-with open("rl_vs_rl2.json", 'r') as file:
+with open("rl_vs_rl6.json", 'r') as file:
     Q_table2 = json.load(file)
 
 
@@ -200,6 +200,8 @@ class checkers:
 
 
     def move (self, pos1, pos2):
+        global WHITE_COUNT
+        global BLACK_COUNT
         #print (pos1, pos2)
         if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
@@ -209,8 +211,9 @@ class checkers:
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
                 self.running = False
-                if self.current_color in ('B', 'P'):
-                    print (f"GAME WON BY : {self.current_color}")
+                if self.current_color in ('B', 'P'): BLACK_COUNT += 1
+                else                               : WHITE_COUNT += 1
+                    #print (f"GAME WON BY : {self.current_color}")
 
 
 
@@ -284,57 +287,49 @@ class checkers:
 
 
 def train_RL():
-    epsilon = 1
-    for ep in range(1):
-        if ep % 10 == 0:
+    epsilon = 0
+    for ep in range(10000):
+        if ep % 2000 == 0:
             print ("Episode no. : ", ep)
-            if epsilon > 0.1: epsilon -= 0.1
-            if epsilon * 100 < 5 : epsilon = 0.05
+            #if epsilon > 0.1: epsilon -= 0.1
+            #if epsilon * 100 < 5 : epsilon = 0.05
             print ("Epsilon = ", epsilon)
 
         game = checkers()
         game.epsilon, turn = epsilon, 0
-        while turn < 10 and game.running:
-            print ("TURN : ", turn % 2)
+        while turn < 120 and game.running:
             game.rl_play(turn)
-            for line in game.board:
-                print (line)
             turn += 1
             
         game_end_reward = 0
         str_board = board_to_str(game.board)
-        if str_board.count('W') <= str_board.count('B') : game_end_reward = 10
-        else                                            : game_end_reward = -10
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 15
+        else                                            : game_end_reward = -15
         for state, action in game.all_moves1:
             if action in Q_table1[state].keys():
                 Q_table1[state][action] -= game_end_reward
         for state, action in game.all_moves2:
             if action in Q_table2[state].keys():
                 Q_table2[state][action] += game_end_reward
+    print ("WHITES  = ", WHITE_COUNT)
+    print ("REDS    = ", BLACK_COUNT)
 
 
 
 
 # BOT TRAINING :
-
 train_RL()
 
-with open("rl_vs_rl1.json", 'w') as file:
+
+with open("rl_vs_rl5.json", 'w') as file:
     json.dump(Q_table1, file)
-with open("rl_vs_rl2.json", 'w') as file:
+with open("rl_vs_rl6.json", 'w') as file:
     json.dump(Q_table2, file)
 
 
-print ("########### RL VS RL ###############")
-'''
-data = 0
-with open("training_datap3.json", 'r') as f:
-    data = json.load(f)
-#print (data)
-'''
-
+print ("########### RL VS RL : 10000 episodes (Black: 1, White: 2) ###############")
 
 '''
-RL is Black and plays second
+1 is Black and 2 is White
 '''
 
