@@ -147,7 +147,7 @@ BLACK_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)],
 pygame.init()
 
 
-with open("training_datap2.json", 'r') as f:
+with open("rl_vs_rl2.json", 'r') as f:
     Q_table = json.load(f)
 
 
@@ -343,7 +343,7 @@ class checkers:
         self.mandatory = set()
         self.board = np.array([black[:-1], black[1:], black[:-1],empty, empty, white[:-1], white[1:], white[:-1]])
         self.can_goto = WHITE_STARTS
-        self.current_player = (-1, -1)
+        self.current_player = (0, 0)
         self.current_color = 'W'
         self.killed = False
         self.zigzag = False
@@ -388,8 +388,7 @@ class checkers:
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
                 self.running = False
-                if self.current_color in ('B', 'P'):
-                    print (f"GAME WON BY : {self.current_color}")
+                print (f"GAME WON BY : {self.current_color}")
 
 
 
@@ -454,9 +453,6 @@ class checkers:
 
     def execute (self, mode):
         human_piece_set = ('W', 'Y')
-        if mode == "RL Bot":
-            self.can_goto = BLACK_STARTS
-            self.rl_play()
         if mode == "Human": human_piece_set = ('W', 'Y', 'B', 'P')
 
         selected_piece = None
