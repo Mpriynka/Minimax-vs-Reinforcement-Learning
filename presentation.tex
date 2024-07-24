@@ -1,9 +1,9 @@
 \documentclass{beamer}
 
 \usetheme{EastLansing}
-%\useinnertheme[shadow]{rounded}
+%\useinnertheme[shadow]{rounded}%
 \title[ALGORIFIC]{Checkers}
-\author{Priyanka, Richa, Aakanksha, Dhanshri}
+\author{Priyanka, Dhanshri, Richa, Aakanksha}
 \date{\today}
 
 
@@ -23,28 +23,35 @@ Learn, compare and analyze Minimax algorithm and Reinforcement learning through 
 
 \section{Introduction}
 \subsection{Brief overview of checkers}
-\begin{frame}{Brief overview of checkers}
+\begin{frame}{Rules}
+\begin{center}
+\includegraphics<1>[height=3cm]{checkers_rules.png}
+\end{center}
 \begin{enumerate}
-\item<1> rules
-\item<1> objective
-\item<1> research paper: Performance Study of Minimax and Reinforcement Learning Agents Playing the Turn-based Game Iwoki
+\item<1> Checker piece always moves one diagonal space forward.
+\item<1> Capture: kill opponent's piece by jumping over it.
+\item<1> Mandatory kill: Must capture if you have the opportunity.
+\item<1> Keep capturing wuth same piece until you cannot.
+\item<1> When a piece reaches the opposite end, it becomes a "king" which can now move backword also.
+%\item<1> research paper: Performance Study of Minimax and Reinforcement Learning Agents Playing the Turn-based Game Iwoki
 \end{enumerate}
 \end{frame}
-\subsection{Project goals}
-\begin{frame}{Project goals}
+\subsection{Objective}
+\begin{frame}{Objective}
 \begin{enumerate}
 \item<1> Create a playable checkers game
-\item<1> Implement Minimax bots
-\item<1> Implement RL Bot
+\item<1> Implement Minimax Bot
+\item<1> Implement RL Bot (Q Learning)
 \item<1> Compare and analyse these two bots
 \end{enumerate}
 \end{frame}
 \subsection{Tool stack}
 \begin{frame}{Game Implementation}
 \begin{enumerate}
-\item<1> game engine: Numpy, pygame, python, json
-\item<1> game logic: valid moves, capturing, winning conditions
-\item<1> User interface: how players interact with the game
+\item<1> Game logic in Python language
+\item<1> Board representation: Numpy array
+\item<1> Pygame UI
+\item<1> JSON file to store Q values and minimax state - reward
 \end{enumerate}
 \end{frame}
 
