@@ -453,37 +453,48 @@ class checkers:
             self.move(best_move[0], best_move[1])
 
 
-    def execute (self, mode):
+    def execute (self, mode1, mode2):
         human_piece_set = ('W', 'Y')
-        if mode == "Human": human_piece_set = ('W', 'Y', 'B', 'P')
+        if mode1 == "Human": human_piece_set = ('W', 'Y', 'B', 'P')
 
         selected_piece = None
         while self.running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
+                elif mode1 == "Minimax Bot":
+                    if self.running:
+                        self.minimax_play()
+                        # if mode2 == "RL Bot":
+                        self.rl_play()
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
                     if selected_piece is None and self.board[row][col] in human_piece_set:
                         selected_piece = (row, col)
                     else:
-                        # Human turn
-                        self.current_player = selected_piece
-                        self.move(selected_piece, (row, col))
-                        # Bot turn
-                        if selected_piece != None and not self.zigzag and self.running:
-                            if mode == "Minimax Bot" : self.minimax_play()
-                            elif mode == "RL Bot" : self.rl_play()
-                            elif mode == "Minimax vs RL" : self.minimax_play(), self.rl_play()
+                        if mode1 == "Human":
+                            self.current_player = selected_piece
+                            self.move(selected_piece, (row, col))
+                            if mode2 == "Minimax Bot" or mode2 == "RL Bot":
+                                if selected_piece != None and not self.zigzag and self.running:
+                                    if mode2 == "Minimax Bot" : self.minimax_play()
+                                    elif mode2 == "RL Bot" : self.rl_play()
+                        # else :
+                        #     if mode1 == "Minimax Bot" :
+                        #         self.minimax_play()
+                        #         if mode2 == "RL Bot":
+                        #             self.rl_play()
+
+        
                         selected_piece = None
                 pygame.display.flip()
                 self.clock.tick(60)
 
 
-def start(mode : str) :
+def start(mode1, mode2 : str) :
     obj = checkers()
-    obj.execute(mode)
+    obj.execute(mode1, mode2)
 
 
 def play():
@@ -541,28 +552,32 @@ def play():
                             pygame.display.flip()
                             time.sleep(0.1)
                             draw_animated_button(rules_button, "2 Player Game", False)
-                            mode = "Human"
+                            mode1 = "Human"
+                            mode2 = "Human"
                         elif minimax_button.collidepoint(event.pos):
                             draw_animated_button(rules_button, "2 Player Game", True)
                             pygame.display.flip()
                             time.sleep(0.1)
                             draw_animated_button(rules_button, "2 Player Game", False)
-                            mode = "Minimax Bot"
+                            mode1= "Human"
+                            mode2 = "Minimax Bot"
                         elif rl_button.collidepoint(event.pos):
                             draw_animated_button(rules_button, "2 Player Game", True)
                             pygame.display.flip()
                             time.sleep(0.1)
                             draw_animated_button(rules_button, "2 Player Game", False)
-                            mode = "RL Bot"
+                            mode1 = "Human"
+                            mode2 = "RL Bot"
                         elif bot_button.collidepoint(event.pos):
                             draw_animated_button(rules_button, "Minimax Bot vs RL Bot", True)
                             pygame.display.flip()
                             time.sleep(0.1)
                             draw_animated_button(rules_button, "Minimax Bot vs RL Bot", False)
-                            mode = "Minimax vs RL"
+                            mode1 = "Minimax Bot"
+                            mode2 = "RL Bot"
 
 
-                        start(mode)
+                        start(mode1, mode2)
                         in_game_mode = True
 
         if in_home_page:
