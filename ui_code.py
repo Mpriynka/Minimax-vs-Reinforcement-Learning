@@ -19,6 +19,7 @@ WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 BUTTON_COLOR = (181, 204, 240)
 BUTTON_PRESSED_COLOR = (50, 85, 115)
+LAG = False
 
 screen = pygame.display.set_mode((SIZE, SIZE))
 pygame.display.set_caption('Checkers Game')
@@ -85,6 +86,15 @@ def draw_animated_button(rect, text, animation_step):
 
     button_text = button_font.render(text, True, BLACK if color == BUTTON_COLOR else WHITE)
     screen.blit(button_text, (rect.x + (rect.width - button_text.get_width()) // 2, rect.y + (rect.height - button_text.get_height()) // 2))
+
+def winning_animation(message):
+    screen.fill("blue")
+    winner_text = title_font.render(message, True, "orange")
+    screen.blit(winner_text, (SIZE // 2 - winner_text.get_width() // 2, SIZE // 3))
+    pygame.display.flip()
+    time.sleep(3) 
+    pygame.display.flip()
+
 
 def game_mode_selection():
     screen.fill(BLACK)
@@ -373,6 +383,8 @@ class checkers:
         pygame.draw.rect(self.screen, "green", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
 
+    
+
     def update_graphics(self, pos1, pos2, LAG):
 
         self.paint_green(pos1)
@@ -388,17 +400,16 @@ class checkers:
                 x = x1 + step * dx
                 y = y1 + step * dy
 
-                pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]],(x1,y1) , SQUARE_SIZE // 2 - SPACE)
-                pygame.display.flip()
-                pygame.time.delay(700)
-                pygame.draw.circle(self.screen, "green",(int(x), int(y)), SQUARE_SIZE // 2 - SPACE)
-                pygame.display.flip()
+            pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]],(int(x), int(y)) , SQUARE_SIZE // 2 - SPACE)
+            pygame.display.flip()
+            pygame.time.delay(700)
+            pygame.draw.circle(self.screen, "green",(int(x), int(y)), SQUARE_SIZE // 2 - SPACE)
+            pygame.display.flip()
 
         pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]], ((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
         pygame.display.flip()
         if self.killed:
             self.paint_green( ((pos1[0] + pos2[0]) // 2, (pos1[1] + pos2[1]) // 2) )
-
 
 
     def move (self, pos1, pos2, LAG):
@@ -409,9 +420,14 @@ class checkers:
             self.current_player = pos2
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
+                if self.current_color in ('W', 'Y'):
+                    message = "Yaay!!!!!!   YOU WIN "
+                else:
+                    message = "Better luck next Time"
+                winning_animation(message)
+                
                 self.running = False
                 print (f"GAME WON BY : {self.current_color}")
-
 
 
     def choose_action(self, state):
@@ -467,6 +483,7 @@ class checkers:
 
     def minimax_play(self):
         evalu, best_move = minimax(10000, 10000, self.board, self.killed,(0,0), self.current_player, 3, True)
+        
         self.move(best_move[0], best_move[1], True)
         while self.zigzag:
             evalu, best_move = minimax(10000, 10000, self.board, self.killed, (0,0), self.current_player, 3, True)
@@ -483,10 +500,9 @@ class checkers:
                 if event.type == pygame.QUIT:
                     self.running = False
                 elif mode1 == "Minimax Bot":
-                    if self.running:
-                        self.minimax_play()
-                        # if mode2 == "RL Bot":
-                        self.rl_play()
+                    self.minimax_play()
+                    pygame.time.delay(1000)
+                    self.rl_play()
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
@@ -498,15 +514,9 @@ class checkers:
                             self.move(selected_piece, (row, col), False)
                             if mode2 == "Minimax Bot" or mode2 == "RL Bot":
                                 if selected_piece != None and not self.zigzag and self.running:
-                                    if mode2 == "Minimax Bot" : self.minimax_play()
+                                    if mode2 == "Minimax Bot" :  self.minimax_play()
                                     elif mode2 == "RL Bot" : self.rl_play()
-                        # else :
-                        #     if mode1 == "Minimax Bot" :
-                        #         self.minimax_play()
-                        #         if mode2 == "RL Bot":
-                        #             self.rl_play()
-
-        
+                    
                         selected_piece = None
                 pygame.display.flip()
                 self.clock.tick(60)
