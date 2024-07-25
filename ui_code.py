@@ -492,7 +492,7 @@ class checkers:
 
     def execute (self, mode1, mode2):
         human_piece_set = ('W', 'Y')
-        if mode1 == "Human": human_piece_set = ('W', 'Y', 'B', 'P')
+        if mode1 == "Human" and mode2 == "Human": human_piece_set = ('W', 'Y', 'B', 'P')
 
         selected_piece = None
         while self.running:
