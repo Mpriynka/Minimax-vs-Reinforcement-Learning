@@ -33,11 +33,23 @@ Learn, compare and analyze Minimax algorithm and Reinforcement learning through 
 \item<1> Mandatory kill: Must capture if you have the opportunity.
 \item<1> Keep capturing wuth same piece until you cannot.
 \item<1> When a piece reaches the opposite end, it becomes a "king" which can now move backword also.
-%\item<1> research paper: Performance Study of Minimax and Reinforcement Learning Agents Playing the Turn-based Game Iwoki
 \end{enumerate}
 \end{frame}
 \subsection{Objective}
 \begin{frame}{Objective}
+\begin{center}
+Our work builds upon the foundational research of Santiago Videgain and Pablo Garcia Sanchez (2021) in their paper titled 'Performance Study of Minimax and Reinforcement Learning Agents Playing the Turn-based Game Iwoki'.
+   
+      
+In this paper, a series of intelligent agents have been developed based on different artificial intelligence techniques applied to game theory, such as Minimax or Reinforcement Learning. Their capabilities have been tested by playing games with each other and also against human players, obtaining remarkable results. 
+    
+       
+This article discussed the development of various agents who compete with each other by playing iwoki.
+\end{center}
+\end{frame}
+\subsection{Brief Description}
+\begin{frame}{Our Implementations}
+We have attempted to adapted these concepts to create agents for the classic game of checkers.
 \begin{enumerate}
 \item<1> Create a playable checkers game
 \item<1> Implement Minimax Bot
@@ -55,6 +67,9 @@ Learn, compare and analyze Minimax algorithm and Reinforcement learning through 
 \item<1> JSON file to store Q values and minimax state - reward
 \end{enumerate}
 \end{frame}
+
+
+
 
 \section{Minimax Bot}
 \subsection{Introduction to Minimax algorithm}
@@ -88,37 +103,41 @@ Learn, compare and analyze Minimax algorithm and Reinforcement learning through 
 \end{enumerate}
 \end{frame}
 
+
+
+
 \section{Reinforcement Learning Bot}
-\subsection{Introduction to Reinforcement Learning (RL)}
-\begin{frame}{Introduction to Reinforcement Learning (RL)}
-\begin{enumerate}
-\item<1> A machine learning (ML) technique that trains the model to make decisions to achieve the most optimal results.
-\item<1> It mimics the trial-and-error learning process that humans use to achieve their goals.
-\item<1>
-\end{enumerate}
-\end{frame}
-\subsection{Q-learning}
-\begin{frame}{Q-learning}
+\subsection{Introduction to Q learning}
+\begin{frame}{Introduction to Q Learning}
 \begin{center}
-Once the action (a) has been executed in current state (s), the system takes into account the maximum Q-value for each possible action (a') in the future state (s') after action a. The equation is defined as:
+The Q-learning algorithm process is a Reinforcement learning algorithm where the agent learns by exploring the environment and updating the Q-table based on the rewards received.
+\includegraphics<1>[height=3cm]{RL_image.png}
+
 \includegraphics<1>[height=1cm]{Bellman_equation.png}
 \end{center}
 \end{frame}
-\subsection{RL environment}
-\begin{frame}{RL environment}
-\begin{enumerate}
-\item<1> state
-\item<1> action
-\item<1> reward
-\end{enumerate}
-\end{frame}
 \subsection{Training process}
-\begin{frame}{Training process}
+\begin{frame}{Results achieved: }
+\begin{block}{RL bot training by making it play against minimax bot}
 \begin{enumerate}
-\item<1> exploration vs. exploitation
-\item<1> minimax vs rl training 
-\item<1> rl vs rl training
+\item<1> RL bot trained to play against depth 2, 3, 4, and 5.
+\item<1> Minimax state and corresponding best action saved in json file to reuse it. This accelerates Minimax evaluations.
 \end{enumerate}
+\end{block}
+\begin{block}{RL bot training by playing it against another RL bot}
+\begin{enumerate}
+\item<1> Both the agents learn simultaneously
+\item<1> Trained for 100000 episodes
+\end{enumerate}
+\end{block}
+\end{frame}
+\begin{frame}
+\begin{block}{Once RL bot wins a game against minimax, it achieves perfect play against minimax bot of that specific depth}
+\begin{enumerate}
+\item<1> This occurs because, for a specific board state, minimax follows a deterministic path determined by its search depth.
+\item<1> Consequently, the RL bot only requires sufficient exploration to identify weaknesses in Minimax's decision-making process.
+\end{enumerate}
+\end{block}
 \end{frame}
 \subsection{Bot's performance and improvement over time}
 \begin{frame}{Bot's performance and improvement over time}
@@ -128,6 +147,9 @@ Once the action (a) has been executed in current state (s), the system takes int
 \item<1>
 \end{enumerate}
 \end{frame}
+
+
+
 
 \section{Comparison of Bots}
 \subsection{Minimax vs RL bots}
@@ -164,9 +186,12 @@ Once the action (a) has been executed in current state (s), the system takes int
 \end{enumerate}
 \end{frame}
 
-\section{Intresting Findings}
-\subsection{Huge data set in RL training}
-\begin{frame}{Huge data set in RL training}
+
+
+
+\section{Learnings and challenges}
+\subsection{Learnings}
+\begin{frame}{Learnings}
 \begin{enumerate}
 \item<1> large size of data
 \item<1> time lag due to time taken to load and dump huge data
@@ -174,8 +199,8 @@ Once the action (a) has been executed in current state (s), the system takes int
 \item<1>
 \end{enumerate}
 \end{frame}
-\subsection{rl vs minimax training crack}
-\begin{frame}{rl vs minimax training crack}
+\subsection{Challenges}
+\begin{frame}{Challenges}
 \begin{enumerate}
 \item<1>
 \item<1>

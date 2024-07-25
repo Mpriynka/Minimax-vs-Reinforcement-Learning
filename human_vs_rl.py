@@ -1,3 +1,4 @@
+################### HUMAN VS RL
 import numpy as np
 import pygame
 from copy import deepcopy
@@ -17,13 +18,14 @@ empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
 opp = {'W': ['B', 'P'], 'B': ['W', 'Y'], 'Y': ['B', 'P'], 'P': ['W', 'Y']}
 color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
+WHITE_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [(4,0),(4,2)], [], [(4,2),(4,4)], [], [(4,4),(4,6)], [], [(4,6)]] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
+
 pygame.init()
 
 
 
-def load_q_table():
-    with open("training_datap2.json", 'r') as f:
-        Q_table =  json.load(f)
+with open("human_vs_rl1.json", 'r') as f:
+    Q_table = json.load(f)
 
 
 def board_to_str(state):
@@ -152,6 +154,7 @@ class checkers:
         self.screen = pygame.display.set_mode((SIZE, SIZE))
         self.clock = pygame.time.Clock()
         self.board = np.array([black[:-1], black[1:], black[:-1],empty, empty, white[:-1], white[1:], white[:-1]])
+        self.can_goto = WHITE_STARTS
         self.current_player = (-1, -1)
         self.current_color = 'W'
         self.killed = False
@@ -172,7 +175,6 @@ class checkers:
                         pygame.draw.circle(self.screen, "white",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
                     elif self.board[row][col] == 'B':
                         pygame.draw.circle(self.screen, "red",((col * SQUARE_SIZE) + SQUARE_SIZE // 2, (row * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
-        self.can_goto = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)], [], [(3, 1), (3, 3)], [], [(3, 3), (3, 5)], [], [(3, 5), (3, 7)], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 
 
     def paint_green(self, pos):
@@ -205,6 +207,7 @@ class checkers:
     def choose_action(self, state):
         str_state = board_to_str(state)
         if np.random.rand() < self.epsilon or str_state not in Q_table.keys():
+            print ("Not in table")
             return  random.choice(valid_moves(state, self.killed, self.current_player))
         else:
             max_q, best_action = -10000, 0
@@ -262,7 +265,7 @@ class checkers:
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
-                    if selected_piece is None and self.board[row][col] in ('B', 'P'):
+                    if selected_piece is None and self.board[row][col] in ('W', 'Y'):
                         selected_piece = (row, col)
                     else:
                         # Human turn
@@ -272,8 +275,17 @@ class checkers:
                         if selected_piece != None and not self.zigzag and self.running:
                             self.rl_play()
                         selected_piece = None
+
                 pygame.display.flip()
                 self.clock.tick(60)
+        game_end_reward = 0
+        str_board = board_to_str(self.board)
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 10
+        else                                            : game_end_reward = -5
+        for state, action in self.all_moves:
+            if action in Q_table[state].keys():
+                Q_table[state][action] += game_end_reward
+
 
 
 
@@ -281,10 +293,9 @@ class checkers:
 
 def human_vs_rl():
     game = checkers()
-    load_q_table()
     game.execute()
     for line in game.board:
         print (line)
-
-
 human_vs_rl()
+with open("human_vs_rl1.json", 'w') as file:
+    json.dump(Q_table, file)
