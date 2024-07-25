@@ -11,12 +11,15 @@ To achieve this, we have implemented two distinct algorithms: Minimax and Reinfo
 
 ## Files:
 
-ui_code.py              : pygame user interface with
-                            1. Humam vs Human play
-                            2. Human vs Minimax bot
-                            3. Human vs RL bot
-                            4. RL vs Minimax demonstration
+ui_code.py : 
+pygame user interface with :-
+1. Humam vs Human play
+2. Human vs Minimax bot
+3. Human vs RL bot
+4. RL vs Minimax demonstration
 
-rl_training__minimax.py : Training code for RL bot by playing against minimax bot
+rl_training__minimax.py : 
+Training code for RL bot by playing against minimax bot
 
-rl_training__rl.py      : Training code for RL bot by playing against another RL bot
+rl_training__rl.py      : 
+Training code for RL bot by playing against another RL bot
