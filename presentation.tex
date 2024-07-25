@@ -54,7 +54,7 @@ We have attempted to adapted these concepts to create agents for the classic gam
 \item<1> Create a playable checkers game
 \item<1> Implement Minimax Bot
 \item<1> Implement RL Bot (Q Learning)
-\item<1> Compare and analyse these two bots
+\item<1> Compare and analyse these two bots against eachother, human player, random agent and greedy agent 
 \end{enumerate}
 \end{frame}
 \subsection{Tool stack}
@@ -112,7 +112,6 @@ We have attempted to adapted these concepts to create agents for the classic gam
 \begin{center}
 The Q-learning algorithm process is a Reinforcement learning algorithm where the agent learns by exploring the environment and updating the Q-table based on the rewards received.
 \includegraphics<1>[height=3cm]{RL_image.png}
-
 \includegraphics<1>[height=1cm]{Bellman_equation.png}
 \end{center}
 \end{frame}
@@ -153,7 +152,7 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 
 \section{Comparison of Bots}
 \subsection{Minimax vs RL bots}
-\begin{frame}{Minimax vs RL bots}
+\begin{frame}{Minimax vs RL bots Demo}
 \begin{enumerate}
 \item<1>
 \item<1>
@@ -177,44 +176,48 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \item<1> 
 \end{enumerate}
 \end{frame}
-\subsection{potential improvements}
-\begin{frame}{potential improvements}
-\begin{enumerate}
-\item<1>
-\item<1> 
-\item<1> 
-\end{enumerate}
-\end{frame}
-
 
 
 
 \section{Learnings and challenges}
+\subsection{potential improvements}
+\begin{frame}{potential improvements}
+\begin{enumerate}
+\item<1> Implementing Deep Q learning
+\end{enumerate}
+\end{frame}
+
 \subsection{Learnings}
 \begin{frame}{Learnings}
 \begin{enumerate}
-\item<1> large size of data
-\item<1> time lag due to time taken to load and dump huge data
-\item<1> Less acurracy
-\item<1>
+\item<1> Visualizing Minimax recursion through tree diagrams helped understand the process.
+\item<1> Learned to handle recursion bugs in Minimax, particularly with the current player issue.
+\item<1> We dropped deep q learning model because it was complex and we wished to learn the fundamentals instead of directly diving into deep q learning
 \end{enumerate}
 \end{frame}
 \subsection{Challenges}
 \begin{frame}{Challenges}
 \begin{enumerate}
-\item<1>
-\item<1>
-\item<1>
+\item<1> Figuring out some parts of game logic like zigzag and making king function time
+\item<1> Balancing exploration and exploitation in Q-learning to ensure the RL bot learns effectively without getting stuck in local loop.
+\item<1> Figuring out recursion in Minimax with existing oops logic
+\item<1> Managing and storing large datasets of game states was difficult to figure out.
 \end{enumerate}
 \end{frame}
 
 \section{Conclusion}
 \begin{frame}{}
 \begin{enumerate}
-\item<1> Summarize the project's achievements
-\item<1> Highlight the challenges and lessons learned
-\item<1> Research paper
+\item<1> Developed a Checkers game using both Minimax and Reinforcement Learning algorithms provided valuable insights into AI strategy and decision-making.
+\item<1> The experience gained from addressing the challenges will be invaluable for future AI projects.
 \end{enumerate}
+\end{frame}
+\begin{frame}{Thank You}
+\begin{center}
+Thank you for your attention!\\
+We are grateful for the support and guidance from our mentors and peers.\\
+We are open to questions and feedback.
+\end{center}
 \end{frame}
 
 
