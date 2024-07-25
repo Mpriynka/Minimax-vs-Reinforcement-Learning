@@ -26,6 +26,7 @@ Learn, compare, and analyze Reinforcement Learning and Minimax algorithm.
 \end{enumerate}
 \end{frame}
 
+
 \begin{frame}{Learnings}
 \begin{itemize}
 \item The RL algorithm can achieve 100\% accuracy once it identifies patterns to defeat the Minimax algorithm at a specific depth.
@@ -38,6 +39,12 @@ Learn, compare, and analyze Reinforcement Learning and Minimax algorithm.
 \item For depth 3, Q-table states are saved in \texttt{training\_datap2.json}.
 \item For depth 4, data is saved in \texttt{training\_datap3.json}, \texttt{minimax4\_data1.json}, and training statistics are in \texttt{D4.txt}.
 \item Accessing the best move by Minimax from saved states is more efficient than recalculating it.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Learnings}
+\begin{itemize}
 \item Visualizing Minimax recursion through tree diagrams helps in understanding the process.
 \item For depth 5, data is saved in \texttt{training\_datap4.json}, \texttt{minimax5\_data1.json}, and training statistics are in \texttt{D5.txt}.
 \item Learned to handle recursion bugs in Minimax, particularly with the current player issue.
@@ -47,10 +54,12 @@ Learn, compare, and analyze Reinforcement Learning and Minimax algorithm.
 
 \begin{frame}{Challenges}
 \begin{itemize}
-\item We explored Deep Q and were confused about choosing our path.
+
 \item Balancing exploration and exploitation in Q-learning to ensure the RL bot learns effectively without getting stuck in local optima.
-\item Debugging and resolving issues related to Q-table updates and convergence.
-\item Integrating the RL bot smoothly with the existing UI and game modes.
+\item Figuring out some parts of game logic like zigzag and making king function time
+\item Figuring out recursion in Minimax took us time
+\item We dropped deep q learning model because it was complex and we wished to learn the fundamentals instead of directly diving into deep q learning
+\item We had to modify our functions While integrating parts of different members.
 \item Managing and storing large datasets of game states and corresponding moves efficiently.
 
 \end{itemize}
