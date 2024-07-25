@@ -373,19 +373,39 @@ class checkers:
         pygame.draw.rect(self.screen, "green", (pos[1] * SQUARE_SIZE, pos[0] * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
 
-    def update_graphics(self, pos1, pos2):
+    def update_graphics(self, pos1, pos2, LAG):
+
         self.paint_green(pos1)
+
+        if LAG:
+            x1, y1 = pos1[1] * SQUARE_SIZE + SQUARE_SIZE // 2, pos1[0] * SQUARE_SIZE + SQUARE_SIZE // 2
+            x2, y2 = pos2[1] * SQUARE_SIZE + SQUARE_SIZE // 2, pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2
+
+            dx = (x2 - x1)
+            dy = (y2 - y1) 
+
+            for step in range(0,1):
+                x = x1 + step * dx
+                y = y1 + step * dy
+
+                pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]],(x1,y1) , SQUARE_SIZE // 2 - SPACE)
+                pygame.display.flip()
+                pygame.time.delay(700)
+                pygame.draw.circle(self.screen, "green",(int(x), int(y)), SQUARE_SIZE // 2 - SPACE)
+                pygame.display.flip()
+
         pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]], ((pos2[1] * SQUARE_SIZE) + SQUARE_SIZE // 2, (pos2[0] * SQUARE_SIZE + SQUARE_SIZE // 2)), SQUARE_SIZE // 2 - SPACE)
+        pygame.display.flip()
         if self.killed:
             self.paint_green( ((pos1[0] + pos2[0]) // 2, (pos1[1] + pos2[1]) // 2) )
 
 
 
-    def move (self, pos1, pos2):
+    def move (self, pos1, pos2, LAG):
         if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
             self.board, self.killed = move_in_board(self.board, pos1, pos2)
-            self.update_graphics(pos1, pos2)
+            self.update_graphics(pos1, pos2, LAG)
             self.current_player = pos2
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
@@ -437,7 +457,7 @@ class checkers:
         self.learn(deepcopy(self.board), deepcopy(str_state), action, reward, str_next_state)
 
         self.current_player = action_tup[0]
-        self.move(action_tup[0], action_tup[1])
+        self.move(action_tup[0], action_tup[1], True)
         self.all_moves.append((deepcopy(str_state), action))
 
         if self.zigzag and self.running:
@@ -447,10 +467,10 @@ class checkers:
 
     def minimax_play(self):
         evalu, best_move = minimax(10000, 10000, self.board, self.killed,(0,0), self.current_player, 3, True)
-        self.move(best_move[0], best_move[1])
+        self.move(best_move[0], best_move[1], True)
         while self.zigzag:
             evalu, best_move = minimax(10000, 10000, self.board, self.killed, (0,0), self.current_player, 3, True)
-            self.move(best_move[0], best_move[1])
+            self.move(best_move[0], best_move[1], True)
 
 
     def execute (self, mode1, mode2):
@@ -475,7 +495,7 @@ class checkers:
                     else:
                         if mode1 == "Human":
                             self.current_player = selected_piece
-                            self.move(selected_piece, (row, col))
+                            self.move(selected_piece, (row, col), False)
                             if mode2 == "Minimax Bot" or mode2 == "RL Bot":
                                 if selected_piece != None and not self.zigzag and self.running:
                                     if mode2 == "Minimax Bot" : self.minimax_play()
