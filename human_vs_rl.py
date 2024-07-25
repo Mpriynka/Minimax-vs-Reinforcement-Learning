@@ -280,7 +280,7 @@ class checkers:
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     x, y = pygame.mouse.get_pos()
                     row, col = y // SQUARE_SIZE , x // SQUARE_SIZE
-                    if selected_piece is None and self.board[row][col] in ('B', 'P'):
+                    if selected_piece is None and self.board[row][col] in ('W', 'Y'):
                         selected_piece = (row, col)
                     else:
                         # Human turn
