@@ -70,38 +70,42 @@ We have attempted to adapted these concepts to create agents for the classic gam
 
 
 
+
 \section{Minimax Bot}
 \subsection{Introduction to Minimax algorithm}
-\begin{frame}{Introduction to Minimax algorithm}
-\begin{enumerate}
-\item<1> Minimax is a backtracking algorithm that is used in decision making and game theory to find the optimal move for a player, assuming that your opponent also plays optimally.
-\item<1>
-\item<1> 
-\end{enumerate}
-\end{frame}
-\subsection{Implementation in game}
-\begin{frame}{Implementation in the checkers game}
-\includegraphics<1>[height=8cm]{minimax_tree.png}
-\end{frame}
-\subsection{Depth limits and recursion}
-\begin{frame}{Depth limits and recursion}
-\begin{enumerate}
-\item<1>
-\item<1>
-\item<1>
-\item<1>
-\end{enumerate}
-\end{frame}
-\subsection{Evaluation function}
-\begin{frame}{Evaluation function}
-\begin{enumerate}
-\item<1>
-\item<1>
-\item<1>
-\item<1>
-\end{enumerate}
+\begin{frame}
+    \frametitle{What is the Minimax Algorithm and How it works?}
+    \begin{enumerate}
+        \item A backtracking algorithm used for decision-making and game theory.
+        \item It provides an optimal move for a player assuming that the opponent is also playing optimally.
+        \item For each state of game it generates a tree structure.
+        \item Minimax explores all possible moves to a certain depth and assigns a value to each node according to reward.
+    \end{enumerate}
 \end{frame}
 
+\subsection{Implementation in game}
+\begin{frame}{Minimax in the checkers game}
+    \begin{enumerate}
+        \item The game state is evaluated using a reward function within the game.
+        \item The function assigns a score to the board based on the number of pieces and their positions.
+        \item The algorithm recursively evaluates possible moves and selects the one with the highest minimax value.
+    \end{enumerate}
+\includegraphics<1>[height=8cm]{minimax tree.png}
+\end{frame}
+
+\subsection{Depth limits and recursion}
+\begin{frame}
+    \frametitle{Alpha - Beta Pruning}
+    \begin{enumerate}
+        \item Problem: The tree increases exponentially with depth and with the branching factor of the tree.
+        \item Solution 1: Stored  the states of board to minimize time complexity.
+        \item Solution 2: Alpha-Beta Pruning
+        \item Alpha-Beta pruning prunes branches that cannot affect the final decision.
+        \item Alpha: The best value that the maximizer currently can guarantee.
+        \item Beta: The best value that the minimizer currently can guarantee.
+    
+    \end{enumerate}
+\end{frame}
 
 
 
