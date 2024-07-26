@@ -37,9 +37,14 @@ Learn, compare and analyze Minimax algorithm and Reinforcement learning through 
 \begin{frame}{Objective}
 \begin{center}
 Our work builds upon the foundational research of Santiago Videgain and Pablo Garcia Sanchez (2021) in their paper titled 'Performance Study of Minimax and Reinforcement Learning Agents Playing the Turn-based Game Iwoki'.
-   
-      
-In this paper, Minimax and Reinforcement Learning agents are developed for iwoki game. Their capabilities have been tested by playing games with each other and also against human players, obtaining remarkable results. 
+ 
+
+
+In this paper, a series of intelligent agents with different reasoning and decision capacities have been developed based on different artificial intelligence techniques
+applied to game theory, such as Minimax or Reinforcement
+Learning. Their capabilities have been tested by playing games
+with each other, but also against human players, obtaining
+remarkable results.
 \end{center}
 \end{frame}
 \subsection{Brief Description}
@@ -133,6 +138,15 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \includegraphics<1>[height=2.8cm]{training_against_minimax.png}
 \end{block}
 \end{frame}
+\begin{frame}{Intresting Finding!}
+\begin{block}{Once RL bot wins a game against minimax, it achieves perfect play against minimax bot of that specific depth}
+\begin{enumerate}
+\item<1> This occurs because, for a specific board state, minimax follows a deterministic path determined by its search depth.
+\item<1> Consequently, the RL bot only requires sufficient exploration to identify weaknesses in Minimax's decision-making process.
+\item<1> Drawback: Achieves perfect play against minimax bot but is not efficiently trained to play againat human
+\end{enumerate}
+\end{block}
+\end{frame}
 \begin{frame}
 \begin{block}{RL bot training by playing it against another RL bot}
 \begin{enumerate}
@@ -142,14 +156,6 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \end{block}
 \end{frame}
 \begin{frame}{Human vs RL Demo}
-\end{frame}
-\begin{frame}{Intresting Finding!}
-\begin{block}{Once RL bot wins a game against minimax, it achieves perfect play against minimax bot of that specific depth}
-\begin{enumerate}
-\item<1> This occurs because, for a specific board state, minimax follows a deterministic path determined by its search depth.
-\item<1> Consequently, the RL bot only requires sufficient exploration to identify weaknesses in Minimax's decision-making process.
-\end{enumerate}
-\end{block}
 \end{frame}
 
 
