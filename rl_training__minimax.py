@@ -14,7 +14,8 @@ SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
-DEPTH = 5
+DEPTH = 3
+NEG_INF, POS_INF = -100000, 100000
 black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
 empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
@@ -23,12 +24,12 @@ color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 WHITE_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [(4,0),(4,2)], [], [(4,2),(4,4)], [], [(4,4),(4,6)], [], [(4,6)]] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 pygame.init()
 
-
-with open("training_datap4.json", 'r') as file:
+'''
+with open("training_datap2.json", 'r') as file:
     Q_table =  json.load(file)
-with open("minimax5_data1.json", 'r') as file:
+with open("minimax4_data1.json", 'r') as file:
     minimax4_table = json.load(file)
-
+'''
 
 def board_to_str(state):
     str_state = ''
@@ -50,9 +51,9 @@ def evaluate_board (board) -> int:
             score += change_in_score[piece]
             if (row >= 2 and row <= 5) and (col >= 2 and col <= 5):
                 if (piece == 'W' or piece == 'Y'):
-                    score += 50
+                    score += 15
                 elif piece == 'B' or piece == 'P':
-                    score -= 50
+                    score -= 15
     return score
 
 
@@ -64,14 +65,13 @@ def evaluate_reward(board, current_player, killed):
 
 
 
-def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
+def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
     possible_pos1, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
-
     if depth == 0 or game_over:
         return evaluate_board(board), (prev_player, current_player)
-
+  
     if maximizing_player:
-        max_eval = -100000
+        max_eval, max_dict = NEG_INF, dict()
         best_move = ((0,0), (0,0))
         for row in range(8):
             for col in range(8):
@@ -80,33 +80,39 @@ def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(alpha, beta, temp_board, killed, pos1,  pos2, depth - 1, False)
+                        evalu,_ = minimax(temp_board, killed, pos1,  pos2, depth - 1, False)
                         max_eval = max(max_eval, evalu)
                         if max_eval == evalu:
+                            max_dict[max_eval] = (pos1, pos2)
                             best_move = (pos1, pos2)
-                        alpha= max(alpha, max_eval)
-                        if beta <= alpha :
-                            break
-        return max_eval, best_move
+        final_max, final_best_move = max_eval, best_move
+        if len(max_dict) != 0:
+            for key in max_dict.keys():
+                if key > final_max:
+                    final_max, final_best_move = key, max_dict[key]
+        return final_max, final_best_move
     else:
-        min_eval = 100000
+        min_eval, min_dict = POS_INF, dict()
         best_move = ((0,0), (0,0))
         for row in range(8):
             for col in range(8):
                 possible_pos2 = possible_pos1[row][col]
-
                 if len(possible_pos2) != 0:
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(alpha, beta, temp_board, killed,pos1,  pos2, depth - 1, True)
+                        evalu,_ = minimax(temp_board, killed,pos1,  pos2, depth - 1, True)
                         min_eval = min(min_eval, evalu)
                         if min_eval == evalu:
                             best_move = (pos1, pos2)
-                        beta= min(beta, min_eval)
-                        if beta <= alpha :
-                            break
-        return min_eval, best_move
+                            min_dict[min_eval] = best_move
+        final_min, final_best_move = min_eval, best_move
+        if len(min_dict) != 0:
+            for key in min_dict.keys():
+                if key > final_min:
+                    final_min, final_best_move = key, min_dict[key]
+        return final_min, final_best_move
+
 
 
 
@@ -327,7 +333,7 @@ class checkers:
     def minimax_play(self):
         state = board_to_str(deepcopy(self.board))
         if state not in minimax4_table:
-            evalu, move = minimax(-10000, 10000, self.board, self.killed,(0,0), self.current_player, DEPTH, True) 
+            evalu, move = minimax(self.board, self.killed,(0,0), self.current_player, DEPTH, True) 
             minimax4_table[state] = str(move[0][0]) + str(move[0][1]) + str(move[1][0]) + str(move[1][1])
      
         move = minimax4_table[state]
@@ -352,7 +358,7 @@ def train_RL():
 
         game = checkers()
         game.epsilon, moves = epsilon, 0
-        while moves < 120 and game.running:
+        while moves < 80 and game.running:
             game.minimax_play()
             moves += 1
             if game.running:
@@ -361,8 +367,8 @@ def train_RL():
 
         game_end_reward = 0
         str_board = board_to_str(game.board)
-        if str_board.count('W') <= str_board.count('B') : game_end_reward = 10
-        else                                            : game_end_reward = -10
+        if str_board.count('W') <= str_board.count('B') : game_end_reward = 12
+        else                                            : game_end_reward = -12
         for state, action in game.all_moves:
             if action in Q_table[state].keys():
                 Q_table[state][action] += game_end_reward
@@ -373,12 +379,12 @@ def train_RL():
 # BOT TRAINING :
 
 train_RL()
-
+'''
 with open("training_datap4.json", 'w') as file:
     json.dump(Q_table, file)
 with open("minimax5_data1.json", 'w') as file:
     json.dump(minimax4_table, file)
-
+'''
 
 print ("########### DEPTH 4 :: rl_training2.py :: training_datap3.json :: minimax4_data1.json ###############")
 '''
