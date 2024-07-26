@@ -81,7 +81,7 @@ We have attempted to adapted these concepts to create agents for the classic gam
 \end{frame}
 \subsection{Implementation in game}
 \begin{frame}{Implementation in the checkers game}
-\includegraphics<1>[height=8cm]{minimax tree.png}
+\includegraphics<1>[height=8cm]{minimax_tree.png}
 \end{frame}
 \subsection{Depth limits and recursion}
 \begin{frame}{Depth limits and recursion}
@@ -114,22 +114,25 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \includegraphics<1>[height=1cm]{Bellman_equation.png}
 \end{center}
 \end{frame}
-\subsection{Training process}
+\subsection{Training process ans statistics}
 \begin{frame}{Results achieved: }
 \begin{block}{RL bot training by making it play against minimax bot}
 \begin{enumerate}
-\item<1> RL bot trained to play against depth 2, 3, 4, and 5.
+\item<1> RL bot trained to play against depth 1, 2, 3.
 \item<1> Minimax state and corresponding best action saved in json file to reuse it. This accelerates Minimax evaluations.
 \end{enumerate}
-\end{block}
-\begin{block}{RL bot training by playing it against another RL bot}
-\begin{enumerate}
-\item<1> Both the agents learn simultaneously
-\item<1> Trained for 100000 episodes
-\end{enumerate}
+\includegraphics<1>[height=2.8cm]{training_against_minimax.png}
 \end{block}
 \end{frame}
 \begin{frame}
+\begin{block}{RL bot training by playing it against another RL bot}
+\begin{enumerate}
+\item<1> Both the agents learn simultaneously
+\end{enumerate}
+\includegraphics<1>[height=5.5cm]{training_against_rl.png}
+\end{block}
+\end{frame}
+\begin{frame}{Intresting finding!}
 \begin{block}{Once RL bot wins a game against minimax, it achieves perfect play against minimax bot of that specific depth}
 \begin{enumerate}
 \item<1> This occurs because, for a specific board state, minimax follows a deterministic path determined by its search depth.
@@ -137,28 +140,18 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \end{enumerate}
 \end{block}
 \end{frame}
-\subsection{Bot's performance and improvement over time}
-\begin{frame}{Bot's performance and improvement over time}
-\begin{enumerate}
-\item<1>
-\item<1>
-\item<1>
-\end{enumerate}
-\end{frame}
+
 
 
 
 
 \section{Comparison of Bots}
-\subsection{Minimax vs RL bots}
 \begin{frame}{Minimax vs RL bots Demo}
-\begin{enumerate}
-\item<1>
-\item<1>
-\item<1>
-\end{enumerate}
 \end{frame}
 \subsection{Minimax Bot}
+\begin{frame}{Minimax vs Random}
+\includegraphics<1>[height=5cm]{minimax_vs_random.png}
+\end{frame}
 \begin{frame}{Minimax Bot}
 \begin{block}{Strengths}
 \begin{enumerate}
@@ -193,7 +186,7 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \section{Analysis}
 \begin{frame}{Analysis}
 \begin{enumerate}
-\item<1> With human as opponent minimax plays more accurately than RL
+\item<1> With human as opponent minimax plays more better than RL
 \item<1> In a checkers game between minimax and RL bots, the RL bot exhibits perfect play when trained by a minimax bot of a specific depth.
 \end{enumerate}
 \end{frame}
