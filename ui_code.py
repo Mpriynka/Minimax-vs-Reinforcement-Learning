@@ -149,6 +149,9 @@ SIZE = 800
 ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
+
+DEPTH = 4
+NEG_INF, POS_INF = -100000, 100000
 black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
 empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
@@ -196,15 +199,13 @@ def evaluate_reward(board, current_player, killed):
     return reward
 
 
-def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
+def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
     possible_pos1, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
-
     if depth == 0 or game_over:
         return evaluate_board(board), (prev_player, current_player)
-
-
+  
     if maximizing_player:
-        max_eval = -100000
+        max_eval, max_dict = NEG_INF, dict()
         best_move = ((0,0), (0,0))
         for row in range(8):
             for col in range(8):
@@ -213,33 +214,38 @@ def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(alpha, beta, temp_board, killed, pos1,  pos2, depth - 1, False)
+                        evalu,_ = minimax(temp_board, killed, pos1,  pos2, depth - 1, False)
                         max_eval = max(max_eval, evalu)
                         if max_eval == evalu:
+                            max_dict[max_eval] = (pos1, pos2)
                             best_move = (pos1, pos2)
-                        alpha= max(alpha, max_eval)
-                        if beta <= alpha :
-                            break
-        return max_eval, best_move
+        final_max, final_best_move = max_eval, best_move
+        if len(max_dict) != 0:
+            for key in max_dict.keys():
+                if key > final_max:
+                    final_max, final_best_move = key, max_dict[key]
+        return final_max, final_best_move
     else:
-        min_eval = 100000
+        min_eval, min_dict = POS_INF, dict()
         best_move = ((0,0), (0,0))
         for row in range(8):
             for col in range(8):
                 possible_pos2 = possible_pos1[row][col]
-
                 if len(possible_pos2) != 0:
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(alpha, beta, temp_board, killed,pos1,  pos2, depth - 1, True)
+                        evalu,_ = minimax(temp_board, killed,pos1,  pos2, depth - 1, True)
                         min_eval = min(min_eval, evalu)
                         if min_eval == evalu:
                             best_move = (pos1, pos2)
-                        beta= min(beta, min_eval)
-                        if beta <= alpha :
-                            break
-        return min_eval, best_move
+                            min_dict[min_eval] = best_move
+        final_min, final_best_move = min_eval, best_move
+        if len(min_dict) != 0:
+            for key in min_dict.keys():
+                if key > final_min:
+                    final_min, final_best_move = key, min_dict[key]
+        return final_min, final_best_move
 
 
 
@@ -421,9 +427,9 @@ class checkers:
             self.can_goto, self.zigzag, self.killed, game_over = update_possible_moves(self.board, self.killed, self.current_player)
             if game_over:
                 if self.current_color in ('W', 'Y'):
-                    message = "Yaay!!!!!!   YOU WIN "
+                    message = "GAME WON BY : WHITE"
                 else:
-                    message = "Better luck next Time"
+                    message = "GAME WON BY : RED"
                 winning_animation(message)
                 
                 self.running = False
@@ -482,12 +488,11 @@ class checkers:
 
 
     def minimax_play(self):
-        evalu, best_move = minimax(10000, 10000, self.board, self.killed,(0,0), self.current_player, 3, True)
+        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, DEPTH, True)
         
         self.move(best_move[0], best_move[1], True)
         while self.zigzag:
-            evalu, best_move = minimax(10000, 10000, self.board, self.killed, (0,0), self.current_player, 3, True)
-            self.move(best_move[0], best_move[1], True)
+            self.minimax_play()
 
 
     def execute (self, mode1, mode2):
