@@ -35,7 +35,7 @@ def evaluate_board (board) -> int:
 
 
 
-def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
+def minimax (board, killed, prev_player, current_player, depth :int, maximizing_player :bool):
     possible_pos1, zigzag, killed, game_over = update_possible_moves(board, killed, current_player)
     if depth == 0 or game_over:
         return evaluate_board(board), (prev_player, current_player)
@@ -50,12 +50,11 @@ def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(alpha, beta, temp_board, killed, pos1,  pos2, depth - 1, False)
+                        evalu,_ = minimax(temp_board, killed, pos1,  pos2, depth - 1, False)
                         max_eval = max(max_eval, evalu)
                         if max_eval == evalu:
                             max_dict[max_eval] = (pos1, pos2)
                             best_move = (pos1, pos2)
-                        alpha= max(alpha, max_eval)
         final_max, final_best_move = max_eval, best_move
         if len(max_dict) != 0:
             for key in max_dict.keys():
@@ -68,17 +67,15 @@ def minimax (alpha, beta, board, killed, prev_player, current_player, depth :int
         for row in range(8):
             for col in range(8):
                 possible_pos2 = possible_pos1[row][col]
-
                 if len(possible_pos2) != 0:
                     pos1 = (row, col)
                     for pos2 in possible_pos2:
                         temp_board, killed = move_in_board(deepcopy(board), pos1, pos2)
-                        evalu,_ = minimax(alpha, beta, temp_board, killed,pos1,  pos2, depth - 1, True)
+                        evalu,_ = minimax(temp_board, killed,pos1,  pos2, depth - 1, True)
                         min_eval = min(min_eval, evalu)
                         if min_eval == evalu:
                             best_move = (pos1, pos2)
                             min_dict[min_eval] = best_move
-                        beta= min(beta, min_eval)
         final_min, final_best_move = min_eval, best_move
         if len(min_dict) != 0:
             for key in min_dict.keys():
@@ -259,11 +256,10 @@ class checkers:
 
 
     def minimax_play(self):
-        evalu, best_move = minimax(NEG_INF, POS_INF, self.board, self.killed,(0,0), self.current_player, DEPTH, True)
+        evalu, best_move = minimax(self.board, self.killed,(0,0), self.current_player, DEPTH, True)
         self.move(best_move[0], best_move[1], True)
         while self.zigzag:
-            evalu, best_move = minimax(NEG_INF, POS_INF, self.board, self.killed, (0,0), self.current_player, DEPTH, True)
-            self.move(best_move[0], best_move[1], True)
+            self.minimax_play()
 
 
 
