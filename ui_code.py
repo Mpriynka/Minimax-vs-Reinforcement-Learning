@@ -408,7 +408,7 @@ class checkers:
 
             pygame.draw.circle(self.screen, color[self.board[pos2[0]][pos2[1]]],(int(x), int(y)) , SQUARE_SIZE // 2 - SPACE)
             pygame.display.flip()
-            pygame.time.delay(700)
+            pygame.time.delay(400)
             pygame.draw.circle(self.screen, "green",(int(x), int(y)), SQUARE_SIZE // 2 - SPACE)
             pygame.display.flip()
 
@@ -434,6 +434,7 @@ class checkers:
                 
                 self.running = False
                 print (f"GAME WON BY : {self.current_color}")
+                pygame.display.flip()
 
 
     def choose_action(self, state):
