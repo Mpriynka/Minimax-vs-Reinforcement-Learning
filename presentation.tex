@@ -158,22 +158,35 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \item<1>
 \end{enumerate}
 \end{frame}
-\subsection{strengths}
-\begin{frame}{strengths}
+\subsection{Minimax Bot}
+\begin{frame}{Minimax Bot}
+\begin{block}{Strengths}
 \begin{enumerate}
-\item<1>
-\item<1>
-\item<1>
-\item<1>
+\item<1>No Training Method
+\item<1>Takes into account that the opponent always plays it's best possible move and also plays it's best move
 \end{enumerate}
+\end{block}
+\begin{block}{Weaknesses}
+\begin{enumerate}
+\item<1>Depth Limitation - The Bot becomes slow after increasing depth (making it more than 4)
+\item<1>Static Strategy - Always follow a same particular strategy
+\end{enumerate}
+\end{block}
 \end{frame}
-\subsection{weaknesses}
-\begin{frame}{weaknesses}
+\subsection{RL Bot}
+\begin{frame}{RL Bot}
+\begin{block}{Strengths}
 \begin{enumerate}
-\item<1> 
-\item<1> 
-\item<1> 
+\item<1>Opponent Versatility - Can learn to play against various types of opponents
+\item<1>Efficiency in Large State Spaces - Q Learning efficiently makes large Q tables to handle large state spaces
 \end{enumerate}
+\end{block}
+\begin{block}{Weaknesses}
+\begin{enumerate}
+\item<1>Training Time
+\item<1>Initial Performance is poor until more sufficient training
+\end{enumerate}
+\end{block}
 \end{frame}
 
 
