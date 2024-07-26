@@ -15,7 +15,9 @@ ROW, COL = 8, 8
 SQUARE_SIZE = SIZE // ROW
 SPACE = 20
 DEPTH = 3
+UPDATED_Q, ACESSED_MM = 0, 0
 NEG_INF, POS_INF = -100000, 100000
+WON_BY_RL = False
 black = ['B', '', 'B', '', 'B', '', 'B', '', 'B']
 empty = ['', '', '', '', '', '', '', '']
 white = ['', 'W', '', 'W', '', 'W', '', 'W', '']
@@ -24,12 +26,12 @@ color = {'W': "white", 'B': "red", 'Y': "yellow", 'P': "purple"}
 WHITE_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [], [], [], [], [], [], []], [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[], [(4,0),(4,2)], [], [(4,2),(4,4)], [], [(4,4),(4,6)], [], [(4,6)]] , [[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]]]
 pygame.init()
 
-'''
-with open("training_datap2.json", 'r') as file:
+
+with open("stats_q.json", 'r') as file:
     Q_table =  json.load(file)
-with open("minimax4_data1.json", 'r') as file:
+with open("stats_minimax.json", 'r') as file:
     minimax4_table = json.load(file)
-'''
+
 
 def board_to_str(state):
     str_state = ''
@@ -266,6 +268,7 @@ class checkers:
 
 
     def move (self, pos1, pos2):
+        global WON_BY_RL
         #print (pos1, pos2)
         if pos1 != None and pos2 in self.can_goto[pos1[0]][pos1[1]]:
             self.current_color = self.board[pos1[0]][pos1[1]]
@@ -276,6 +279,7 @@ class checkers:
             if game_over:
                 self.running = False
                 if self.current_color in ('B', 'P'):
+                    WON_BY_RL = True
                     print (f"GAME WON BY : {self.current_color}")
 
 
@@ -294,11 +298,12 @@ class checkers:
             return best_action
 
     def learn(self, current_state, str_current_state, action, reward, str_next_state):
+        global UPDATED_Q
         if str_current_state not in Q_table.keys() or action not in Q_table[str_current_state]:
             Q_table[str_current_state] = dict()
             for action in valid_moves(deepcopy(current_state), deepcopy(self.killed), deepcopy(self.current_player)):
                 Q_table[str_current_state][action] = 0
-
+        else: UPDATED_Q += 1
         next_best_score = 0
         if str_next_state in Q_table:
             for act in Q_table[str_next_state]:
@@ -331,11 +336,12 @@ class checkers:
 
 
     def minimax_play(self):
+        global ACESSED_MM
         state = board_to_str(deepcopy(self.board))
         if state not in minimax4_table:
             evalu, move = minimax(self.board, self.killed,(0,0), self.current_player, DEPTH, True) 
             minimax4_table[state] = str(move[0][0]) + str(move[0][1]) + str(move[1][0]) + str(move[1][1])
-     
+        else : ACESSED_MM += 1
         move = minimax4_table[state]
         best_move = ((int(move[0]), int(move[1])), (int(move[2]), int(move[3])))
         self.move(best_move[0], best_move[1])
@@ -348,9 +354,9 @@ class checkers:
 
 
 def train_RL():
-    epsilon = 1
-    for ep in range(1000):
-        if ep % 100 == 0:
+    epsilon = 0.9
+    for ep in range(5000):
+        if ep % 500 == 0:
             print ("Episode no. : ", ep)
             if epsilon > 0.1: epsilon -= 0.1
             if epsilon * 100 < 5 : epsilon = 0.05
@@ -367,11 +373,15 @@ def train_RL():
 
         game_end_reward = 0
         str_board = board_to_str(game.board)
+        if WON_BY_RL                                    : game_end_reward = 12000
         if str_board.count('W') <= str_board.count('B') : game_end_reward = 12
         else                                            : game_end_reward = -12
         for state, action in game.all_moves:
             if action in Q_table[state].keys():
                 Q_table[state][action] += game_end_reward
+        if WON_BY_RL:
+            print ("GAME WON AT EP: ", ep)
+            break
 
 
 
@@ -379,20 +389,18 @@ def train_RL():
 # BOT TRAINING :
 
 train_RL()
-'''
-with open("training_datap4.json", 'w') as file:
-    json.dump(Q_table, file)
-with open("minimax5_data1.json", 'w') as file:
-    json.dump(minimax4_table, file)
-'''
+print ("TOTAL Q VALUES = ", len(Q_table))
+print ("UPDATED Q VALUES = ", UPDATED_Q)
+print ("TOTAL MM STATES = ", len(minimax4_table))
+print ("ACESSED MM STATES = ", ACESSED_MM)
 
-print ("########### DEPTH 4 :: rl_training2.py :: training_datap3.json :: minimax4_data1.json ###############")
-'''
-data = 0
-with open("training_datap3.json", 'r') as f:
-    data = json.load(f)
-#print (data)
-'''
+with open("stats_q.json", 'w') as file:
+    json.dump(Q_table, file)
+with open("stats_minimax.json", 'w') as file:
+    json.dump(minimax4_table, file)
+
+
+print ("########### DEPTH 1, 2, 3 :: stats_q.json :: stats_minimax.json ###############")
 
 
 '''
