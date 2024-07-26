@@ -122,11 +122,11 @@ def rules_page():
     screen.fill(BLACK)
     rules_text = [
         "Checkers Rules:",
-        "1. The game is played on an 8x8 board.",
-        "2. Each player starts with 12 pieces.",
-        "3. Pieces move diagonally.",
-        "4. Capture opponent's pieces by jumping over them.",
-        "5. Win by capturing all opponent's pieces."
+        "1. Checker piece always moves one diagonal space forward.",
+        "2. Capture: kill opponent's piece by jumping over it.",
+        "3. Mandatory kill: Must capture if you have the opportunity.",
+        "4. Keep capturing with same piece until you cannot.",
+        "5. When a piece reaches the opposite end, it becomes a KING which can now move backword also."
     ]
 
     for i, line in enumerate(rules_text):
