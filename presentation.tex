@@ -15,7 +15,6 @@
 
 \begin{frame}{Topic}
 \begin{center}
-%\includegraphics<1>[height=5cm]{checkers.jpg}%
 Learn, compare and analyze Minimax algorithm and Reinforcement learning through Implementation in Checkers game
 \end{center}
 \end{frame}
@@ -24,13 +23,13 @@ Learn, compare and analyze Minimax algorithm and Reinforcement learning through 
 \subsection{Brief overview of checkers}
 \begin{frame}{Rules}
 \begin{center}
-\includegraphics<1>[height=3cm]{checkers_rules.png}
+\includegraphics<1>[height=3.5cm]{checkers_rules.png}
 \end{center}
 \begin{enumerate}
 \item<1> Checker piece always moves one diagonal space forward.
 \item<1> Capture: kill opponent's piece by jumping over it.
 \item<1> Mandatory kill: Must capture if you have the opportunity.
-\item<1> Keep capturing wuth same piece until you cannot.
+\item<1> Keep capturing with same piece until you cannot.
 \item<1> When a piece reaches the opposite end, it becomes a "king" which can now move backword also.
 \end{enumerate}
 \end{frame}
@@ -40,20 +39,17 @@ Learn, compare and analyze Minimax algorithm and Reinforcement learning through 
 Our work builds upon the foundational research of Santiago Videgain and Pablo Garcia Sanchez (2021) in their paper titled 'Performance Study of Minimax and Reinforcement Learning Agents Playing the Turn-based Game Iwoki'.
    
       
-In this paper, a series of intelligent agents have been developed based on different artificial intelligence techniques applied to game theory, such as Minimax or Reinforcement Learning. Their capabilities have been tested by playing games with each other and also against human players, obtaining remarkable results. 
-    
-       
-This article discussed the development of various agents who compete with each other by playing iwoki.
+In this paper, Minimax and Reinforcement Learning agents are developed for iwoki game. Their capabilities have been tested by playing games with each other and also against human players, obtaining remarkable results. 
 \end{center}
 \end{frame}
 \subsection{Brief Description}
 \begin{frame}{Our Implementations}
-We have attempted to adapted these concepts to create agents for the classic game of checkers.
+ We have attempted to adapted the concepts and analysis methods from this paper and implement them for classic game of checkers.
 \begin{enumerate}
 \item<1> Create a playable checkers game
 \item<1> Implement Minimax Bot
 \item<1> Implement RL Bot (Q Learning)
-\item<1> Compare and analyse these two bots against eachother, human player, random agent and greedy agent 
+\item<1> Compare and analyse these two bots against eachother, human player and random agent
 \end{enumerate}
 \end{frame}
 \subsection{Tool stack}
@@ -84,7 +80,7 @@ We have attempted to adapted these concepts to create agents for the classic gam
 \end{frame}
 
 \begin{frame}
-    \includegraphics<1>[height=8cm]{minimax2.png}
+    \includegraphics<1>[height=6cm]{minimax2.png}
 \end{frame}
 
 \subsection{Implementation in game}
@@ -94,23 +90,28 @@ We have attempted to adapted these concepts to create agents for the classic gam
         \item The function assigns a score to the board based on the number of pieces and their positions.
         \item The algorithm recursively evaluates possible moves and selects the one with the highest minimax value.
     \end{enumerate}
-\includegraphics<1>[height=6cm]{minimax tree.png}
+\end{frame}
+\begin{frame}
+\includegraphics<1>[height=8cm]{minimax_tree.png}
 \end{frame}
 
 \subsection{Depth limits and recursion}
-\begin{frame}
-    \frametitle{Alpha - Beta Pruning}
-    \begin{enumerate}
-        \item Problem: The tree increases exponentially with depth and with the branching factor of the tree.
-        \item Solution 1: Stored  the states of board to minimize time complexity.
-        \item Solution 2: Alpha-Beta Pruning
-        \item Alpha-Beta pruning prunes branches that cannot affect the final decision.
-        \item Alpha: The best value that the maximizer currently can guarantee.
-        \item Beta: The best value that the minimizer currently can guarantee.
-    
-    \end{enumerate}
+\begin{frame}{Recursion and Depth limit}
+\begin{block}{Problem: The tree increases exponentially with depth}
+\begin{enumerate}
+\item<1> This requires time to traverse the tree as depth increases
+\item<1> Thus it is impractical to play at larger depths
+\item<1> We find depth 3 suitable to play against human as it provided good results without time lag 
+\end{enumerate}
+\end{block}
 \end{frame}
-
+\begin{frame}{Human vs Minimax Demo}
+\end{frame}
+\begin{frame}{Minimax vs Random}
+\begin{block}{Results showing minimax bot response becomes slow as depth increases}
+\end{block}
+\includegraphics<1>[height=5cm]{minimax_vs_random.png}
+\end{frame}
 
 
 \section{Reinforcement Learning Bot}
@@ -122,7 +123,7 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \includegraphics<1>[height=1cm]{Bellman_equation.png}
 \end{center}
 \end{frame}
-\subsection{Training process ans statistics}
+\subsection{Training process and statistics}
 \begin{frame}{Results achieved: }
 \begin{block}{RL bot training by making it play against minimax bot}
 \begin{enumerate}
@@ -140,7 +141,9 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \includegraphics<1>[height=5.5cm]{training_against_rl.png}
 \end{block}
 \end{frame}
-\begin{frame}{Intresting finding!}
+\begin{frame}{Human vs RL Demo}
+\end{frame}
+\begin{frame}{Intresting Finding!}
 \begin{block}{Once RL bot wins a game against minimax, it achieves perfect play against minimax bot of that specific depth}
 \begin{enumerate}
 \item<1> This occurs because, for a specific board state, minimax follows a deterministic path determined by its search depth.
@@ -157,9 +160,6 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \begin{frame}{Minimax vs RL bots Demo}
 \end{frame}
 \subsection{Minimax Bot}
-\begin{frame}{Minimax vs Random}
-\includegraphics<1>[height=5cm]{minimax_vs_random.png}
-\end{frame}
 \begin{frame}{Minimax Bot}
 \begin{block}{Strengths}
 \begin{enumerate}
@@ -200,8 +200,8 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \end{frame}
 
 \section{Learnings and challenges}
-\subsection{potential improvements}
-\begin{frame}{potential improvements}
+\subsection{Potential Improvements}
+\begin{frame}{Potential Improvements}
 \begin{enumerate}
 \item<1> Implementing Deep Q learning
 \end{enumerate}
@@ -212,6 +212,7 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \begin{enumerate}
 \item<1> Visualizing Minimax recursion through tree diagrams helped understand the process.
 \item<1> Learned to handle recursion bugs in Minimax, particularly with the current player issue.
+\item<1> Striking the right balance between exploration and exploitation
 \item<1> We dropped deep q learning model because it was complex and we wished to learn the fundamentals instead of directly diving into deep q learning
 \end{enumerate}
 \end{frame}
@@ -226,7 +227,7 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 \end{frame}
 
 \section{Conclusion}
-\begin{frame}{}
+\begin{frame}{Conclusion}
 \begin{enumerate}
 \item<1> Developed a Checkers game using both Minimax and Reinforcement Learning algorithms provided valuable insights into AI strategy and decision-making.
 \item<1> The experience gained from addressing the challenges will be invaluable for future AI projects.
