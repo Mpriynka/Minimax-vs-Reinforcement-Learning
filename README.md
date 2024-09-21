@@ -98,7 +98,7 @@ The Minimax algorithm can become computationally expensive as the search depth i
 
 
 
-![image](./minimax_vs_random.png)
+![image](.images/minimax_vs_random.png)
 
 #### Observations
 
@@ -132,7 +132,7 @@ The Q-learning algorithm process is a Reinforcement learning algorithm where the
 
 
 
-![image](./training_against_minimax.png)
+![image](.images/training_against_minimax.png)
 
 
 
@@ -166,7 +166,7 @@ Therefore, we also trained our RL agent against other RL agent to improve its ge
 
 
 
-![image](./training_against_rl.png)
+![image](.images/training_against_rl.png)
 
 
 
