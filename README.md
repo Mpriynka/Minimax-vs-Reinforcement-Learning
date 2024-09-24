@@ -1,4 +1,4 @@
-8# Developement, Comparision and Analysis of Minimax Algorithm and Reinforcement Learning through Implementation in Checkers game
+# Development, Comparison and Analysis of Minimax Algorithm and Reinforcement Learning through Implementation in Checkers game
 
 
 
