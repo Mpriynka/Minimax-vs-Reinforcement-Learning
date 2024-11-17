@@ -30,7 +30,7 @@ button_font = pygame.font.Font(None, 36)
 # sprite_image = pygame.image.load('welcome.png')
 # sprite_image = pygame.transform.scale(sprite_image, (SQUARE_SIZE, SQUARE_SIZE))
 
-welcome_bg_image = pygame.image.load('bg5.png')
+welcome_bg_image = pygame.image.load('images/bg5.png')
 welcome_bg_image = pygame.transform.scale(welcome_bg_image, (SIZE, SIZE))
 
 def draw_board():
@@ -162,7 +162,7 @@ BLACK_STARTS = [[[],[],[],[],[],[],[],[]], [[],[],[],[],[],[],[],[]], [[(3, 1)],
 pygame.init()
 
 
-with open("training_datap1.json", 'r') as f:
+with open("training_files/training_datap1.json", 'r') as f:
     Q_table = json.load(f)
 
 
